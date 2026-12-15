@@ -1,16 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { CartItem } from "@/lib/cart";
 import type { MenuAddon, MenuProduct } from "@/lib/menu-types";
+import { BottomSheet } from "./BottomSheet";
 import { DrinkImage } from "./DrinkImage";
-import { ArrowLeftIcon, MinusIcon, PlusIcon, SparkleIcon } from "./icons";
+import { CheckIcon, CloseIcon, MinusIcon, PlusIcon } from "./icons";
 import { Peso } from "./Peso";
 
 /**
- * Full-screen product detail after the reference: a coloured top half with the drink's
- * name repeated huge and faded behind the cup, then a dark panel with size pills, add-ons,
- * quantity and a white "Add to Basket". The default size is preselected, so it is one tap.
+ * Drink options as a bottom sheet, food-delivery style: photo, name with the price on the
+ * same line, a short description, then "Size · Pick 1" radio rows and "Add-ons · Optional"
+ * checkbox rows, with a sticky quantity + "Add to basket" bar. Default size is preselected.
  */
 export function ProductSheet({ product, addons, tile = "bg-brand", category, onAdd, onClose }: {
   product: MenuProduct; addons: MenuAddon[]; tile?: string; category?: string;
@@ -22,124 +23,100 @@ export function ProductSheet({ product, addons, tile = "bg-brand", category, onA
   const size = product.sizes.find((s) => s.id === sizeId)!;
   const chosen = addons.filter((a) => addonIds.includes(a.id));
   const unitPrice = size.price + chosen.reduce((s, a) => s + a.price, 0);
-  const word = product.name.split(" ")[0];
-
-  // Exit: play the slide-down, then unmount. The timer is a fallback for reduced motion,
-  // where there is no transform transition to end.
-  const [closing, setClosing] = useState(false);
-  const done = useRef(false);
-  const finish = useCallback(() => { if (!done.current) { done.current = true; onClose(); } }, [onClose]);
-  const requestClose = useCallback(() => {
-    setClosing(true);
-    setTimeout(finish, 300);
-  }, [finish]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") requestClose(); };
-    window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
-  }, [requestClose]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={product.name} data-closing={closing || undefined}
-      onClick={(e) => { if (e.target === e.currentTarget) requestClose(); }}
-      className="sheet-backdrop fixed inset-0 z-50 flex justify-center bg-black/60">
-      <div className="sheet-panel flex h-full w-full max-w-md flex-col overflow-y-auto bg-mist"
-        onTransitionEnd={(e) => { if (closing && e.target === e.currentTarget && e.propertyName === "transform") finish(); }}>
-        {/* Coloured hero */}
-        <div className={`relative shrink-0 overflow-hidden ${tile}`}>
-          <div aria-hidden className="display pointer-events-none absolute inset-0 select-none overflow-hidden text-[150px] leading-[0.85] text-mist/10">
-            <div className="-ml-4">{word}</div><div className="-ml-10">{word}</div>
+    <BottomSheet label={product.name} onClose={onClose}
+      footer={(close) => (
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 items-center rounded-full bg-card px-1">
+            <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="One less" disabled={qty === 1}
+              className="press flex h-10 w-10 items-center justify-center rounded-full disabled:opacity-30"><MinusIcon className="h-4 w-4" /></button>
+            <span className="w-7 text-center font-bold tabular-nums" aria-live="polite">{qty}</span>
+            <button type="button" onClick={() => setQty(Math.min(30, qty + 1))} aria-label="One more"
+              className="press flex h-10 w-10 items-center justify-center rounded-full"><PlusIcon className="h-4 w-4" /></button>
           </div>
-          <button onClick={requestClose} aria-label="Back to menu"
-            className="press absolute left-4 top-4 z-10 flex h-14 w-14 items-center justify-center rounded-full bg-mist text-ink">
-            <ArrowLeftIcon className="h-6 w-6" />
+          <button className="btn-primary min-h-12 flex-1 justify-between px-5 text-base" onClick={() => {
+            onAdd({
+              productId: product.id, sizeId, addonIds, qty,
+              name: product.name, sizeName: size.name, unitPrice, addonNames: chosen.map((a) => a.name),
+            });
+            close();
+          }}>
+            <span>Add to basket</span><Peso value={unitPrice * qty} />
           </button>
-          <DrinkImage src={product.imageUrl} name={product.name} category={category} className="relative mx-auto h-72 w-auto pt-10 pb-4" />
         </div>
-
-        {/* Dark panel */}
-        <div className="flex flex-1 flex-col gap-5 p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="mb-2 flex items-center gap-2 text-sm font-medium">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-mist"><SparkleIcon /></span>
-                {category ? `Seven's ${category.toLowerCase()}` : "Seven's pick"}
-              </p>
-              <h2 className="text-[40px]">{product.name}</h2>
-            </div>
-            <div className="text-right">
-              <Peso value={unitPrice * qty} className="display text-3xl text-brand" />
-              {qty > 1 && <p className="text-sm text-muted"><Peso value={unitPrice} /> each</p>}
-            </div>
+      )}>
+      {(close) => (
+        <>
+          <div className={`relative ${tile}`}>
+            <DrinkImage src={product.imageUrl} name={product.name} category={category} className="mx-auto h-52 w-auto py-4" />
+            <button type="button" onClick={close} aria-label="Close"
+              className="press absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-mist/90 text-ink">
+              <CloseIcon />
+            </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-3xl bg-card p-4">
-              <p className="text-xl font-semibold">{size.name}</p>
-              <p className="text-sm text-muted">{product.sizes.length > 1 ? `${product.sizes.length} sizes available` : "One size"}</p>
+          <div className="px-5 pb-2 pt-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="font-sans text-lg font-semibold leading-snug tracking-normal">{product.name}</h2>
+              <Peso value={size.price} className="shrink-0 text-lg font-semibold" />
             </div>
-            <div className="rounded-3xl bg-card p-4">
-              <p className="text-xl font-semibold">{chosen.length ? `+${chosen.length} add-on${chosen.length > 1 ? "s" : ""}` : "Classic"}</p>
-              <p className="truncate text-sm text-muted">{chosen.length ? chosen.map((a) => a.name).join(" · ") : "No add-ons"}</p>
-            </div>
+            <p className="mt-1 line-clamp-2 text-sm text-muted">{product.description}</p>
           </div>
 
           {product.sizes.length > 1 && (
-            <fieldset>
-              <legend className="sr-only">Size</legend>
-              <div className="flex gap-2">
-                {product.sizes.map((s) => (
-                  <button key={s.id} type="button" onClick={() => setSizeId(s.id)} aria-pressed={s.id === sizeId}
-                    className={`h-14 flex-1 rounded-full text-base font-semibold press ${s.id === sizeId ? "bg-brand text-mist" : "bg-card text-ink"}`}>
-                    {s.name}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+            <Section title="Size" hint="Pick 1" required>
+              {product.sizes.map((s) => (
+                <OptionRow key={s.id} type="radio" checked={s.id === sizeId} onSelect={() => setSizeId(s.id)} label={s.name}
+                  price={<Peso value={s.price} />} />
+              ))}
+            </Section>
           )}
 
           {addons.length > 0 && (
-            <fieldset>
-              <legend className="label">Add-ons</legend>
-              <div className="flex flex-wrap gap-2">
-                {addons.map((a) => {
-                  const on = addonIds.includes(a.id);
-                  return (
-                    <button key={a.id} type="button" aria-pressed={on}
-                      onClick={() => setAddonIds(on ? addonIds.filter((x) => x !== a.id) : [...addonIds, a.id])}
-                      className={`h-11 rounded-full px-4 text-sm font-medium press ${on ? "bg-brand text-mist" : "bg-card text-ink"}`}>
-                      {a.name} <span className={on ? "text-mist/70" : "text-muted"}>+<Peso value={a.price} /></span>
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
+            <Section title="Add-ons" hint="Optional">
+              {addons.map((a) => {
+                const on = addonIds.includes(a.id);
+                return (
+                  <OptionRow key={a.id} type="checkbox" checked={on} label={a.name} price={<>+<Peso value={a.price} /></>}
+                    onSelect={() => setAddonIds(on ? addonIds.filter((x) => x !== a.id) : [...addonIds, a.id])} />
+                );
+              })}
+            </Section>
           )}
+          <div className="h-2" />
+        </>
+      )}
+    </BottomSheet>
+  );
+}
 
-          <p className="text-[15px] leading-relaxed text-ink/90">{product.description}</p>
-
-          <div className="mt-auto flex items-center gap-3">
-            <div className="flex h-14 items-center gap-1 rounded-full bg-card px-1">
-              <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="One less"
-                className="press flex h-12 w-12 items-center justify-center rounded-full"><MinusIcon /></button>
-              <span className="w-6 text-center text-lg font-bold tabular-nums" aria-live="polite">{qty}</span>
-              <button type="button" onClick={() => setQty(Math.min(30, qty + 1))} aria-label="One more"
-                className="press flex h-12 w-12 items-center justify-center rounded-full"><PlusIcon /></button>
-            </div>
-            <button className="btn-primary flex-1" disabled={closing} onClick={() => {
-              onAdd({
-                productId: product.id, sizeId, addonIds, qty,
-                name: product.name, sizeName: size.name, unitPrice, addonNames: chosen.map((a) => a.name),
-              });
-              requestClose();
-            }}>
-              Add to Basket
-            </button>
-          </div>
-        </div>
+function Section({ title, hint, required, children }: { title: string; hint: string; required?: boolean; children: React.ReactNode }) {
+  return (
+    <fieldset className="mt-2 border-t-8 border-card px-5 pt-4">
+      <legend className="sr-only">{title}</legend>
+      <div className="mb-1 flex items-center justify-between">
+        <p className="font-semibold">{title}</p>
+        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${required ? "bg-lime text-mist" : "bg-card text-muted"}`}>
+          {required ? `Required · ${hint}` : hint}
+        </span>
       </div>
-    </div>
+      <div className="divide-y divide-ink/5">{children}</div>
+    </fieldset>
+  );
+}
+
+function OptionRow({ type, checked, onSelect, label, price }: {
+  type: "radio" | "checkbox"; checked: boolean; onSelect: () => void; label: string; price: React.ReactNode;
+}) {
+  return (
+    <button type="button" role={type} aria-checked={checked} onClick={onSelect}
+      className="flex w-full items-center gap-3 py-3 text-left text-sm active:bg-ink/5">
+      <span className={`option-mark flex h-5 w-5 shrink-0 items-center justify-center border-2 ${type === "radio" ? "rounded-full" : "rounded-md"} ${checked ? "border-brand bg-brand text-mist" : "border-ink/30"}`}>
+        {checked && (type === "radio" ? <span className="h-2 w-2 rounded-full bg-mist" /> : <CheckIcon className="h-3.5 w-3.5" />)}
+      </span>
+      <span className="flex-1">{label}</span>
+      <span className="text-muted">{price}</span>
+    </button>
   );
 }

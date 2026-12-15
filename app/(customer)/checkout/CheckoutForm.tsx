@@ -4,8 +4,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useMemo, useState } from "react";
+import { BottomSheet } from "@/components/BottomSheet";
+import {
+  ArrowLeftIcon, CardIcon, ChevronRightIcon, ClipIcon, ClockIcon, MinusIcon, PinIcon, PlusIcon, QrIcon, StoreIcon, UserIcon, WalletIcon,
+} from "@/components/icons";
 import { Peso } from "@/components/Peso";
-import { Reveal } from "@/components/Reveal";
 import { cartTotals, useCart } from "@/lib/cart";
 import type { Menu } from "@/lib/menu-types";
 import { validateProofFile } from "@/lib/proof";
@@ -19,6 +22,13 @@ type Opt = { value: string; label: string };
 export const PRIVACY_TEXT =
   "We use your name, mobile number and address only to prepare and deliver this order, in line with the Data Privacy Act of 2012.";
 
+const manilaNow = () => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Manila", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
+
+/**
+ * Checkout on one calm screen, food-delivery style: a Pickup/Delivery switch, a few short
+ * rows (where, when, who, what, how to pay) that open bottom sheets only when there is a
+ * choice to make, and a sticky "Place order" bar with the total.
+ */
 export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled }: {
   menu: Menu; settings: Settings; open: boolean; days: Opt[]; times: Opt[]; gatewayEnabled: boolean;
 }) {
@@ -29,170 +39,290 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
   const bulk = isBulk(cups);
   const [fulfilment, setFulfilment] = useState<"pickup" | "delivery">("pickup");
   const [when, setWhen] = useState<"asap" | "later">(open && !bulk ? "asap" : "later");
+  const [day, setDay] = useState(days[0]?.value ?? "");
+  const [time, setTime] = useState("10:00");
   const [payPath, setPayPath] = useState<"qr" | "gateway">(gatewayEnabled ? "gateway" : "qr");
   const [payAmount, setPayAmount] = useState<"full" | "min">("full");
+  const [proofName, setProofName] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<null | "time" | "pay" | "qr">(null);
   const [state, action, pending] = useActionState<CheckoutResult, FormData>(placeOnlineOrder, {});
 
   const fee = fulfilment === "delivery" ? settings.deliveryFee : 0;
   const total = subtotal + fee;
-  const due = payAmount === "min" ? minDownPayment(total, settings.minDownPercent) : total;
+  const down = minDownPayment(total, settings.minDownPercent);
+  const due = payAmount === "min" ? down : total;
   const asapAllowed = open && !bulk;
   const effectiveWhen = asapAllowed ? when : "later";
+  const dayLabel = days.find((d) => d.value === day)?.label ?? "";
+  const isToday = dayLabel.startsWith("Today");
+  const now = manilaNow();
+  const slots = isToday ? times.filter((t) => t.value > now) : times;
+  // A picked time that has already passed today falls back to the next open slot.
+  const effTime = slots.some((t) => t.value === time) ? time : slots[0]?.value ?? time;
+  const timeLabel = times.find((t) => t.value === effTime)?.label ?? "";
 
-  const { clear } = cart;
+  const { clear, setQty } = cart;
   useEffect(() => {
-    if (state.trackingToken) { try { localStorage.setItem("s7-last-order", state.trackingToken); } catch {} }
+    if (state.trackingToken) { try { localStorage.setItem("s7-last-order", state.trackingToken); } catch { /* ignore */ } }
     if (state.redirectUrl) { clear(); window.location.assign(state.redirectUrl); }
     else if (state.trackingToken) { clear(); router.push(`/track/${state.trackingToken}${state.error ? "?upload=failed" : ""}`); }
   }, [state, clear, router]);
 
   if (cart.lines.length === 0 && !state.trackingToken) {
     return (
-      <div className="card flex flex-col items-center gap-4 py-10 text-center">
-        <p className="text-lg font-semibold">Your cart is empty.</p>
-        <Link href="/" className="btn-primary">Browse the menu</Link>
+      <div className="flex min-h-[70vh] flex-col items-center justify-center gap-4 text-center">
+        <h1 className="text-4xl">Your basket is empty</h1>
+        <p className="text-muted">Add a drink to start your order.</p>
+        <Link href="/" className="btn-primary w-full max-w-xs">Browse the menu</Link>
       </div>
     );
   }
 
+  const rawIndex = (sizeId: string, addonIds: string[]) =>
+    cart.lines.findIndex((l) => l.sizeId === sizeId && [...l.addonIds].sort().join() === [...addonIds].sort().join());
+  const whenText = effectiveWhen === "asap" ? "As soon as possible" : `${dayLabel} · ${timeLabel}`;
+  const payText = payPath === "gateway" ? "GCash" : "GCash QR";
+
   return (
-    <form action={action} className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Checkout</h1>
+    <form action={action} className="flex flex-col gap-3 pb-36">
       <input type="hidden" name="lines" value={JSON.stringify(lines.map(({ productId, sizeId, addonIds, qty }) => ({ productId, sizeId, addonIds, qty })))} />
+      <input type="hidden" name="fulfilment" value={fulfilment} />
+      <input type="hidden" name="when" value={effectiveWhen} />
+      {effectiveWhen === "later" && <><input type="hidden" name="day" value={day} /><input type="hidden" name="time" value={effTime} /></>}
+      <input type="hidden" name="payPath" value={payPath} />
+      <input type="hidden" name="payAmount" value={payAmount} />
+
+      <div className="mb-1 flex items-center gap-3">
+        <Link href="/" aria-label="Back to menu" className="press flex h-11 w-11 items-center justify-center rounded-full bg-card"><ArrowLeftIcon /></Link>
+        <h1 className="text-3xl">Checkout</h1>
+      </div>
+
+      {/* Pickup / Delivery switch with a sliding thumb */}
+      <div className="relative grid grid-cols-2 rounded-full bg-card p-1" role="radiogroup" aria-label="Pickup or delivery">
+        <span aria-hidden className="seg-thumb absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-ink" data-right={fulfilment === "delivery" || undefined} />
+        {(["pickup", "delivery"] as const).map((f) => (
+          <button key={f} type="button" role="radio" aria-checked={fulfilment === f} onClick={() => setFulfilment(f)}
+            className={`relative z-10 h-11 rounded-full text-sm font-semibold transition-colors duration-200 ${fulfilment === f ? "text-mist" : "text-ink"}`}>
+            {f === "pickup" ? "Pickup" : "Delivery"}
+          </button>
+        ))}
+      </div>
+
       {dropped.length > 0 && (
-        <p role="alert" className="rounded-xl bg-alert/10 p-3 text-sm text-alert">
-          No longer on the menu, removed from this order: {dropped.join(", ")}.
-        </p>
+        <p role="alert" className="rounded-2xl bg-alert/10 p-3 text-sm text-alert">Removed (no longer on the menu): {dropped.join(", ")}.</p>
       )}
 
-      <section className="card flex flex-col gap-3">
-        <h2 className="font-bold">How do you want it?</h2>
-        <input type="hidden" name="fulfilment" value={fulfilment} />
+      {/* Where + when */}
+      <section className="card flex flex-col divide-y divide-ink/5 p-0">
+        {fulfilment === "pickup" ? (
+          <Row icon={<StoreIcon />} title="Pick up at Seven Coffee & Tea" sub="Show your order code at the counter" />
+        ) : (
+          <div className="flex gap-3 p-4">
+            <span className="mt-0.5 text-brand"><PinIcon /></span>
+            <div className="flex-1">
+              <label htmlFor="address" className="text-sm font-semibold">Deliver to</label>
+              <textarea id="address" name="address" rows={2} required placeholder="House no., street, barangay, landmark"
+                className="mt-1 w-full resize-none rounded-xl bg-surface px-3 py-2 text-sm outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-brand/40" />
+              <p className="mt-1 text-xs text-muted">{settings.serviceArea} · <Peso value={settings.deliveryFee} /> delivery fee</p>
+            </div>
+          </div>
+        )}
+        <Row icon={<ClockIcon />} title={whenText} sub={!open ? "We're closed now — pick a time for our next opening" : bulk ? `Bulk order: at least ${settings.bulkLeadHours} hours ahead` : "Tap to schedule for later"}
+          onClick={() => setSheet("time")} />
+      </section>
+
+      {/* Contact */}
+      <section className="card flex flex-col gap-2 p-4">
+        <p className="flex items-center gap-2 text-sm font-semibold"><span className="text-brand"><UserIcon className="h-4 w-4" /></span>Your details</p>
         <div className="grid grid-cols-2 gap-2">
-          {(["pickup", "delivery"] as const).map((f) => (
-            <button type="button" key={f} aria-pressed={fulfilment === f} onClick={() => setFulfilment(f)}
-              className={`btn ${fulfilment === f ? "bg-brand text-mist" : "bg-surface"}`}>
-              {f === "pickup" ? "Pick up" : "Delivery"}
-            </button>
-          ))}
+          <input name="name" aria-label="Name" placeholder="Name" autoComplete="name" required maxLength={80}
+            className="h-11 rounded-xl bg-surface px-3 text-sm outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-brand/40" />
+          <input name="phone" aria-label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" required placeholder="09XX XXX XXXX"
+            pattern="(09|\+639)\d{9}" title="09XXXXXXXXX or +639XXXXXXXXX"
+            className="h-11 rounded-xl bg-surface px-3 text-sm outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-brand/40" />
         </div>
-        <Reveal open={fulfilment === "delivery"}>
-          <div className="pt-1">
-            <label className="label" htmlFor="address">Delivery address</label>
-            <textarea id="address" name="address" rows={2} className="field py-2" required placeholder="House no., street, barangay, landmark" />
-            <p className="mt-1 text-sm text-muted">{settings.serviceArea} · Delivery fee <Peso value={settings.deliveryFee} /></p>
-          </div>
-        </Reveal>
       </section>
 
-      <section className="card flex flex-col gap-3">
-        <h2 className="font-bold">When?</h2>
-        {!open && <p className="rounded-2xl bg-lime p-3 text-sm text-mist">We&apos;re closed right now — you can schedule for our next opening.</p>}
-        {bulk && <p className="rounded-2xl bg-lime p-3 text-sm text-mist">Bulk order ({cups} cups): schedule at least {settings.bulkLeadHours} hours ahead. At least {settings.minDownPercent}% down payment.</p>}
-        <input type="hidden" name="when" value={effectiveWhen} />
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" disabled={!asapAllowed} aria-pressed={effectiveWhen === "asap"} onClick={() => setWhen("asap")}
-            className={`btn ${effectiveWhen === "asap" ? "bg-brand text-mist" : "bg-surface"}`}>As soon as possible</button>
-          <button type="button" aria-pressed={effectiveWhen === "later"} onClick={() => setWhen("later")}
-            className={`btn ${effectiveWhen === "later" ? "bg-brand text-mist" : "bg-surface"}`}>Schedule</button>
+      {/* Order summary with inline quantity */}
+      <section className="card p-4">
+        <div className="mb-2 flex items-center justify-between">
+          <p className="text-sm font-semibold">Order summary</p>
+          <Link href="/" className="text-sm font-semibold text-brand">Add items</Link>
         </div>
-        <Reveal open={effectiveWhen === "later"}>
-          <div className="grid grid-cols-2 gap-2 pt-1">
-            <div>
-              <label className="label" htmlFor="day">Day</label>
-              <select id="day" name="day" className="field">{days.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}</select>
+        <ul className="divide-y divide-ink/5">
+          {lines.map((l) => {
+            const i = rawIndex(l.sizeId, l.addonIds);
+            return (
+              <li key={`${l.sizeId}-${l.addonIds.join()}`} className="flex items-center gap-3 py-2.5">
+                <div className="flex h-9 items-center rounded-full bg-surface">
+                  <button type="button" aria-label={`One less ${l.name}`} onClick={() => setQty(i, l.qty - 1)}
+                    className="press flex h-9 w-8 items-center justify-center"><MinusIcon className="h-3.5 w-3.5" /></button>
+                  <span className="w-4 text-center text-sm font-bold tabular-nums">{l.qty}</span>
+                  <button type="button" aria-label={`One more ${l.name}`} onClick={() => setQty(i, l.qty + 1)}
+                    className="press flex h-9 w-8 items-center justify-center"><PlusIcon className="h-3.5 w-3.5" /></button>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{l.name}</p>
+                  <p className="truncate text-xs text-muted">{l.sizeName}{l.addonNames.length > 0 && ` · ${l.addonNames.join(", ")}`}</p>
+                </div>
+                <Peso value={l.unitPrice * l.qty} className="text-sm font-medium" />
+              </li>
+            );
+          })}
+        </ul>
+        <dl className="mt-2 space-y-1 border-t border-ink/5 pt-3 text-sm">
+          <div className="flex justify-between text-muted"><dt>Subtotal</dt><dd><Peso value={subtotal} /></dd></div>
+          {fee > 0 && <div className="flex justify-between text-muted"><dt>Delivery fee</dt><dd><Peso value={fee} /></dd></div>}
+          <div className="flex justify-between pt-1 text-base font-semibold"><dt>Total</dt><dd><Peso value={total} /></dd></div>
+        </dl>
+      </section>
+
+      {/* Payment */}
+      <section className="card flex flex-col divide-y divide-ink/5 p-0">
+        <Row icon={<WalletIcon />} title={payText} sub={payAmount === "min" ? `${settings.minDownPercent}% now · balance at hand-over` : "Pay in full"}
+          onClick={() => setSheet("pay")} />
+        {payPath === "qr" && (
+          <>
+            <Row icon={<QrIcon />} title={<>Scan &amp; send <Peso value={due} /></>} sub={`To ${settings.gcashName} · tap to show the QR`} onClick={() => setSheet("qr")} />
+            <label className="flex cursor-pointer items-center gap-3 p-4 active:bg-ink/5">
+              <span className="text-brand"><ClipIcon /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold">{proofName ? "Screenshot attached" : "Attach payment screenshot"}</span>
+                <span className={`block truncate text-xs ${fileError ? "text-alert" : "text-muted"}`}>{fileError ?? proofName ?? "JPG, PNG or WEBP · up to 5 MB"}</span>
+              </span>
+              <ChevronRightIcon className="h-4 w-4 text-muted" />
+              <input name="proof" type="file" accept="image/jpeg,image/png,image/webp" required className="sr-only"
+                onChange={(e) => { const f = e.target.files?.[0] ?? null; setFileError(validateProofFile(f)); setProofName(f?.name ?? null); }} />
+            </label>
+            <div className="p-4 pt-3">
+              <input name="reference" inputMode="numeric" maxLength={40} placeholder="GCash reference no. (optional)" aria-label="GCash reference number"
+                className="h-11 w-full rounded-xl bg-surface px-3 text-sm outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-brand/40" />
             </div>
-            <div>
-              <label className="label" htmlFor="time">Time</label>
-              <select id="time" name="time" className="field" defaultValue="10:00">{times.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select>
-            </div>
-          </div>
-        </Reveal>
+          </>
+        )}
       </section>
 
-      <section className="card flex flex-col gap-3">
-        <h2 className="font-bold">Your details</h2>
-        <div>
-          <label className="label" htmlFor="name">Name</label>
-          <input id="name" name="name" autoComplete="name" className="field" required maxLength={80} />
-        </div>
-        <div>
-          <label className="label" htmlFor="phone">Mobile number</label>
-          <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" className="field" required
-            placeholder="09171234567" pattern="(09|\+639)\d{9}" title="09XXXXXXXXX or +639XXXXXXXXX" />
-        </div>
-      </section>
-
-      <section className="card flex flex-col gap-3">
-        <h2 className="font-bold">Payment</h2>
-        <input type="hidden" name="payPath" value={payPath} />
-        <div className="flex flex-col gap-2">
-          {gatewayEnabled && (
-            <button type="button" aria-pressed={payPath === "gateway"} onClick={() => setPayPath("gateway")}
-              className={`btn justify-start ${payPath === "gateway" ? "bg-brand text-mist" : "bg-surface"}`}>GCash (pay online)</button>
-          )}
-          <button type="button" aria-pressed={payPath === "qr"} onClick={() => setPayPath("qr")}
-            className={`btn justify-start ${payPath === "qr" ? "bg-brand text-mist" : "bg-surface"}`}>GCash QR (scan &amp; upload screenshot)</button>
-          <button type="button" disabled className="btn justify-between bg-surface">
-            <span>Card</span><span className="text-sm font-normal">Coming soon</span>
-          </button>
-        </div>
-
-        <input type="hidden" name="payAmount" value={payAmount} />
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" aria-pressed={payAmount === "full"} onClick={() => setPayAmount("full")}
-            className={`btn flex-col gap-0 ${payAmount === "full" ? "bg-brand text-mist" : "bg-surface"}`}>
-            <span>Pay in full</span><Peso value={total} className="text-sm font-normal" />
-          </button>
-          <button type="button" aria-pressed={payAmount === "min"} onClick={() => setPayAmount("min")}
-            className={`btn flex-col gap-0 ${payAmount === "min" ? "bg-brand text-mist" : "bg-surface"}`}>
-            <span>{settings.minDownPercent}% now</span><Peso value={minDownPayment(total, settings.minDownPercent)} className="text-sm font-normal" />
-          </button>
-        </div>
-        {payAmount === "min" && <p className="text-sm text-muted">Pay the balance when you pick up or on delivery.</p>}
-
-        <Reveal open={payPath === "qr"}>
-          <div className="flex flex-col gap-3 rounded-xl bg-mist p-3">
-            <p className="text-sm">1. Scan with GCash and send exactly <Peso value={due} className="font-bold" /> to <b>{settings.gcashName}</b>.</p>
-            {settings.gcashQrUrl
-              ? <img src={settings.gcashQrUrl} alt={`GCash QR code for ${settings.gcashName}`} className="mx-auto w-56 rounded-xl bg-surface p-2" />
-              : <p className="rounded-lg bg-surface p-4 text-center text-sm text-muted">The shop&apos;s QR code will appear here once the admin uploads it.</p>}
-            <p className="text-sm">2. Upload the screenshot of your GCash receipt.</p>
-            <div>
-              <label className="label" htmlFor="reference">GCash reference no. (optional)</label>
-              <input id="reference" name="reference" inputMode="numeric" className="field" maxLength={40} />
-            </div>
-            <div>
-              <label className="label" htmlFor="proof">Payment screenshot</label>
-              <input id="proof" name="proof" type="file" accept="image/jpeg,image/png,image/webp" className="field py-2" required
-                onChange={(e) => setFileError(validateProofFile(e.target.files?.[0] ?? null))} />
-              {fileError && <p role="alert" className="mt-1 text-sm font-medium text-alert">{fileError}</p>}
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
-      <section className="card flex flex-col gap-2">
-        {lines.map((l) => (
-          <div key={`${l.sizeId}-${l.addonIds.join()}`} className="flex justify-between gap-3 text-sm">
-            <span>{l.qty} × {l.name} ({l.sizeName}){l.addonNames.length > 0 && ` + ${l.addonNames.join(", ")}`}</span>
-            <Peso value={l.unitPrice * l.qty} />
-          </div>
-        ))}
-        {fee > 0 && <div className="flex justify-between text-sm"><span>Delivery fee</span><Peso value={fee} /></div>}
-        <div className="flex justify-between border-t border-ink/10 pt-2 text-lg font-bold"><span>Total</span><Peso value={total} /></div>
-      </section>
-
-      <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" name="privacy" value="yes" required className="mt-1 h-5 w-5 accent-ink" />
+      <label className="flex items-start gap-3 px-1 text-xs leading-relaxed text-muted">
+        <input type="checkbox" name="privacy" value="yes" required className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--leaf-400)]" />
         <span>{PRIVACY_TEXT}</span>
       </label>
 
-      {state.error && !state.trackingToken && <p role="alert" className="rounded-xl bg-alert/10 p-3 text-sm font-medium text-alert">{state.error}</p>}
-      <button className="btn-primary" disabled={pending || lines.length === 0 || (payPath === "qr" && !!fileError)}>
-        {pending ? "Placing order…" : `Place order · Pay`}&nbsp;<Peso value={due} />
-      </button>
+      {state.error && !state.trackingToken && <p role="alert" className="rounded-2xl bg-alert/10 p-3 text-sm font-medium text-alert">{state.error}</p>}
+
+      {/* Sticky total + place order */}
+      <div className="fixed inset-x-0 bottom-0 z-30 flex justify-center border-t border-ink/5 bg-mist/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+        <div className="flex w-full max-w-md items-center gap-4">
+          <div className="shrink-0">
+            <p className="text-xs text-muted">{payAmount === "min" ? "Pay now" : "Total"}</p>
+            <Peso value={due} className="text-lg font-bold" />
+          </div>
+          <button className="btn-accent min-h-12 flex-1" disabled={pending || lines.length === 0 || (payPath === "qr" && !!fileError)}>
+            {pending ? "Placing order…" : "Place order"}
+          </button>
+        </div>
+      </div>
+
+      {sheet === "time" && (
+        <BottomSheet title="When do you want it?" onClose={() => setSheet(null)}
+          footer={(close) => <button type="button" className="btn-primary w-full" onClick={close}>Done</button>}>
+          <div className="flex flex-col gap-4 px-5 pb-2">
+            <div className="grid grid-cols-2 gap-2">
+              <Choice on={effectiveWhen === "asap"} disabled={!asapAllowed} onClick={() => setWhen("asap")}>As soon as possible</Choice>
+              <Choice on={effectiveWhen === "later"} onClick={() => setWhen("later")}>Schedule</Choice>
+            </div>
+            {!asapAllowed && <p className="text-xs text-muted">{!open ? "We're closed right now — you can schedule for our next opening." : `Bulk orders must be scheduled at least ${settings.bulkLeadHours} hours ahead.`}</p>}
+            {effectiveWhen === "later" && (
+              <>
+                <div>
+                  <p className="mb-2 text-sm font-semibold">Day</p>
+                  <div className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none]">
+                    {days.map((d) => <Choice key={d.value} on={day === d.value} onClick={() => setDay(d.value)} small>{d.label}</Choice>)}
+                  </div>
+                </div>
+                <div>
+                  <p className="mb-2 text-sm font-semibold">Time</p>
+                  <div className="grid grid-cols-4 gap-2">
+                    {slots.map((t) => <Choice key={t.value} on={effTime === t.value} onClick={() => setTime(t.value)} small>{t.label}</Choice>)}
+                  </div>
+                  {slots.length === 0 && <p className="text-xs text-muted">No more pickup times today — pick another day.</p>}
+                </div>
+              </>
+            )}
+          </div>
+        </BottomSheet>
+      )}
+
+      {sheet === "pay" && (
+        <BottomSheet title="Payment" onClose={() => setSheet(null)}
+          footer={(close) => <button type="button" className="btn-primary w-full" onClick={close}>Done</button>}>
+          <div className="flex flex-col gap-4 px-5 pb-2">
+            <div className="divide-y divide-ink/5 rounded-2xl bg-card">
+              {gatewayEnabled && <PayOption icon={<WalletIcon />} label="GCash" sub="Pay online, confirmed instantly" on={payPath === "gateway"} onClick={() => setPayPath("gateway")} />}
+              <PayOption icon={<QrIcon />} label="GCash QR" sub="Scan the shop's QR, attach a screenshot" on={payPath === "qr"} onClick={() => setPayPath("qr")} />
+              <PayOption icon={<CardIcon />} label="Card" sub="Coming soon" on={false} disabled />
+            </div>
+            <div>
+              <p className="mb-2 text-sm font-semibold">How much now?</p>
+              <div className="grid grid-cols-2 gap-2">
+                <Choice on={payAmount === "full"} onClick={() => setPayAmount("full")}><span className="block">Full</span><Peso value={total} className="text-xs opacity-80" /></Choice>
+                <Choice on={payAmount === "min"} onClick={() => setPayAmount("min")}><span className="block">{settings.minDownPercent}% now</span><Peso value={down} className="text-xs opacity-80" /></Choice>
+              </div>
+            </div>
+          </div>
+        </BottomSheet>
+      )}
+
+      {sheet === "qr" && (
+        <BottomSheet title="Scan to pay" onClose={() => setSheet(null)}
+          footer={(close) => <button type="button" className="btn-primary w-full" onClick={close}>I&apos;ve paid</button>}>
+          <div className="flex flex-col items-center gap-3 px-5 pb-4 text-center">
+            <p className="text-sm">Send exactly <Peso value={due} className="font-bold" /> to <b>{settings.gcashName}</b></p>
+            {settings.gcashQrUrl
+              ? <img src={settings.gcashQrUrl} alt={`GCash QR code for ${settings.gcashName}`} className="w-60 rounded-2xl bg-white p-3" />
+              : <p className="w-full rounded-2xl bg-card p-6 text-sm text-muted">The shop&apos;s QR code will appear here once the admin uploads it.</p>}
+            <p className="text-xs text-muted">Then attach the screenshot of your GCash receipt.</p>
+          </div>
+        </BottomSheet>
+      )}
     </form>
+  );
+}
+
+function Row({ icon, title, sub, onClick }: { icon: React.ReactNode; title: React.ReactNode; sub?: string; onClick?: () => void }) {
+  const inner = (
+    <>
+      <span className="text-brand">{icon}</span>
+      <span className="min-w-0 flex-1 text-left">
+        <span className="block truncate text-sm font-semibold">{title}</span>
+        {sub && <span className="block truncate text-xs text-muted">{sub}</span>}
+      </span>
+      {onClick && <ChevronRightIcon className="h-4 w-4 text-muted" />}
+    </>
+  );
+  return onClick
+    ? <button type="button" onClick={onClick} className="flex w-full items-center gap-3 p-4 active:bg-ink/5">{inner}</button>
+    : <div className="flex items-center gap-3 p-4">{inner}</div>;
+}
+
+function Choice({ on, onClick, disabled, small, children }: { on: boolean; onClick: () => void; disabled?: boolean; small?: boolean; children: React.ReactNode }) {
+  return (
+    <button type="button" aria-pressed={on} disabled={disabled} onClick={onClick}
+      className={`press shrink-0 rounded-2xl px-3 font-semibold disabled:opacity-35 ${small ? "h-10 text-xs" : "min-h-12 py-2 text-sm"} ${on ? "bg-brand text-mist" : "bg-card text-ink"}`}>
+      {children}
+    </button>
+  );
+}
+
+function PayOption({ icon, label, sub, on, onClick, disabled }: { icon: React.ReactNode; label: string; sub: string; on: boolean; onClick?: () => void; disabled?: boolean }) {
+  return (
+    <button type="button" role="radio" aria-checked={on} disabled={disabled} onClick={onClick}
+      className="flex w-full items-center gap-3 p-4 text-left active:bg-ink/5 disabled:opacity-40">
+      <span className="text-brand">{icon}</span>
+      <span className="flex-1"><span className="block text-sm font-semibold">{label}</span><span className="block text-xs text-muted">{sub}</span></span>
+      <span className={`option-mark flex h-5 w-5 items-center justify-center rounded-full border-2 ${on ? "border-brand bg-brand" : "border-ink/30"}`}>
+        {on && <span className="h-2 w-2 rounded-full bg-mist" />}
+      </span>
+    </button>
   );
 }

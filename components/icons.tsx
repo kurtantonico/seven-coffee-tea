@@ -47,3 +47,30 @@ export const SparkleIcon = ({ className = "h-4 w-4" }: P) => (
 export const ClockIcon = ({ className = "h-5 w-5" }: P) => (
   <svg {...base} className={className}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
 );
+export const ChevronRightIcon = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}><path d="m9 6 6 6-6 6" /></svg>
+);
+export const PinIcon = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z" /><circle cx="12" cy="9" r="2.5" /></svg>
+);
+export const StoreIcon = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}><path d="M4 9.5 5.5 4h13L20 9.5" /><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0" /><path d="M5 11v9h14v-9" /><path d="M10 20v-5h4v5" /></svg>
+);
+export const WalletIcon = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}><rect x="3" y="6" width="18" height="14" rx="3" /><path d="M3 10h18" /><circle cx="16.5" cy="14.5" r="1" /></svg>
+);
+export const QrIcon = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2" /></svg>
+);
+export const CardIcon = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M3 10h18M7 15h4" /></svg>
+);
+export const CheckIcon = ({ className = "h-4 w-4" }: P) => (
+  <svg {...base} className={className}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+);
+export const CloseIcon = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}><path d="M6 6l12 12M18 6 6 18" /></svg>
+);
+export const ClipIcon = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}><path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.7 17.2a1.7 1.7 0 0 1-2.4-2.4L15 7" /></svg>
+);

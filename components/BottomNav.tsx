@@ -35,9 +35,11 @@ export function BottomNav() {
   const items = [
     { href: "/", label: "Home", icon: HomeIcon, active: path === "/" },
     { href: token ? `/track/${token}` : "/orders", label: "Orders", icon: ReceiptIcon, active: path.startsWith("/track") || path === "/orders" },
-    { href: "/cart", label: "Cart", icon: BagIcon, active: path === "/cart" || path === "/checkout", badge: cups },
+    { href: "/checkout", label: "Cart", icon: BagIcon, active: path === "/checkout", badge: cups },
     { href: "/login", label: "Account", icon: UserIcon, active: false },
   ];
+  // Checkout has its own sticky "Place order" bar, so the nav steps aside there.
+  if (path === "/checkout") return null;
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
       <ul className="flex items-center gap-1.5 rounded-full bg-card/95 p-1.5 shadow-2xl shadow-black/50 backdrop-blur">

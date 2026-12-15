@@ -52,11 +52,13 @@ body {
 }
 
 /* Condensed bold display headings, as in the reference. */
-h1, h2, .display {
-  font-family: var(--font-anton), sans-serif;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.05;
+@layer base {
+  h1, h2, .display {
+    font-family: var(--font-anton), sans-serif;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.05;
+  }
 }
 
 /* ---------- Layer 3: component tokens ---------- */
@@ -96,6 +98,21 @@ h1, h2, .display {
 }
 .sheet-backdrop[data-closing] .sheet-panel { transform: translateY(100%); transition-duration: 250ms; }
 
+/* "View basket" bar slides up from below the first time the cart has something in it. */
+.basket-bar {
+  transform: translateY(0);
+  opacity: 1;
+  transition: transform 400ms var(--ease-drawer), opacity 250ms ease;
+  @starting-style { transform: translateY(140%); opacity: 0; }
+}
+
+/* Pickup/Delivery switch: the thumb glides between the two halves (on-screen movement). */
+.seg-thumb { transform: translateX(0); transition: transform 250ms var(--ease-in-out); }
+.seg-thumb[data-right] { transform: translateX(100%); }
+
+/* Radio / checkbox marks fill in quickly when picked (feedback, tens per session). */
+.option-mark { transition: background-color 150ms ease, border-color 150ms ease; }
+
 /* Row 2 — toast enters and exits from the top edge. */
 .toast {
   opacity: 1;
@@ -114,16 +131,6 @@ h1, h2, .display {
 .step-ring { animation: ring 600ms var(--ease-out) 1 both; }
 @keyframes ring { from { transform: scale(1); opacity: 0.5; } to { transform: scale(1.7); opacity: 0; } }
 
-/* Row 4 — checkout sections expand instead of shoving the page. */
-.reveal {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows 250ms var(--ease-out), opacity 200ms ease;
-}
-.reveal[data-open] { grid-template-rows: 1fr; opacity: 1; }
-.reveal > * { min-height: 0; overflow: hidden; }
-
 /* Row 6 — welcome exit and the one-time menu reveal. */
 .welcome { transition: opacity 350ms var(--ease-out), transform 350ms var(--ease-out); }
 .welcome[data-leaving] { opacity: 0; transform: scale(1.04); pointer-events: none; }
@@ -132,19 +139,20 @@ h1, h2, .display {
 
 /* Special Offers banner slides down into place on each menu load: it unrolls from its
    top edge while settling 16px, on the strong ease-out so it starts at once and eases in. */
-.promo-in { animation: promo-in 500ms var(--ease-out) 80ms both; }
+.promo-in { animation: promo-in 1100ms var(--ease-out) 150ms both; }
 @keyframes promo-in {
   from { opacity: 0; transform: translateY(-16px); clip-path: inset(0 0 100% 0 round 28px); }
   to { opacity: 1; transform: translateY(0); clip-path: inset(0 0 0 0 round 28px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .promo-in { animation-name: fade; animation-duration: 250ms; }
+  .promo-in { animation-name: fade; animation-duration: 400ms; }
+  .basket-bar { transform: none; transition: opacity 200ms ease; }
+  .seg-thumb { transition: none; }
   .sheet-panel, .sheet-backdrop[data-closing] .sheet-panel { transform: none; transition: none; }
   .toast, .toast[data-closing] { transform: none; }
   .step-dot, .step-dot[data-on] { transform: none; }
   .step-ring { display: none; }
-  .reveal { transition: opacity 200ms ease; }
   .welcome[data-leaving] { transform: none; }
   [data-reveal] .rise { animation-name: fade; }
   .btn:active:not(:disabled), .press:active { transform: none; }
