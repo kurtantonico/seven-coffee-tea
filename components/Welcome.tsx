@@ -34,23 +34,23 @@ export function Welcome({ featured, categoryOf, onStart, onPick }: {
     <div role="dialog" aria-modal="true" aria-label="Welcome to Seven Coffee & Tea" data-leaving={leaving || undefined}
       className="welcome fixed inset-0 z-[60] flex justify-center bg-mist">
       <div className="flex h-full w-full max-w-md flex-col px-4 pb-6 pt-5">
-        <div className="relative flex flex-1 flex-col items-center overflow-hidden rounded-[36px] bg-lime px-5 pt-6 text-mist">
-          <span className="rounded-full bg-mist px-5 py-2 text-sm font-medium text-ink">Your daily pour</span>
+        <div className="relative flex flex-1 flex-col items-center overflow-hidden rounded-[36px] bg-peach px-5 pt-6 text-ink">
+          <span className="rounded-full bg-ink px-5 py-2 text-sm font-medium text-mist">Your daily pour</span>
           <h1 className="mt-4 text-center leading-[0.9]">
-            <span className="block text-[52px] text-gold">your Coffee</span>
-            <span className="block text-[72px]">your way</span>
+            <span className="block text-[46px] text-gold">your Coffee</span>
+            <span className="block text-[60px]">your way</span>
           </h1>
 
           {drink && (
             <>
               <DrinkImage key={drink.id} src={drink.imageUrl} name={drink.name} category={categoryOf(drink)}
                 className="mt-2 w-auto flex-1 min-h-0 max-h-[46vh] animate-[fadein_0.5s_ease]" />
-              <div className="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-full bg-gold/70 py-2 pl-6 pr-2 text-ink backdrop-blur">
+              <div className="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-full bg-mist/60 py-2 pl-6 pr-2 text-ink backdrop-blur">
                 <span className="truncate font-medium">{drink.name}</span>
                 <span className="flex items-center gap-3">
-                  <Peso value={drink.sizes[0].price} className="display text-2xl" />
+                  <Peso value={drink.sizes[0].price} className="text-xl font-bold" />
                   <button onClick={() => leave(() => onPick(drink))} aria-label={`Add ${drink.name}`}
-                    className="press flex h-14 w-14 items-center justify-center rounded-full bg-mist text-ink">
+                    className="press flex h-14 w-14 items-center justify-center rounded-full bg-ink text-mist">
                     <PlusIcon className="h-6 w-6" />
                   </button>
                 </span>
@@ -69,7 +69,7 @@ export function Welcome({ featured, categoryOf, onStart, onPick }: {
         )}
 
         <button onClick={() => leave(onStart)} className="btn-primary w-full">Get Started</button>
-        <p className="mt-4 text-center text-sm text-gold">
+        <p className="mt-4 text-center text-sm text-muted">
           Have an account? <Link href="/login" className="font-semibold text-ink">Sign in</Link>
         </p>
       </div>

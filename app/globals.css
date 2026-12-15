@@ -2,78 +2,69 @@
 
 /* ---------- Layer 1: primitives (raw values from the reference palette) ---------- */
 :root {
-  /* Sampled from the reference mockup. */
-  --forest-950: #18221c;   /* phone frame / page */
-  --forest-900: #1d2a22;
-  --forest-800: #243329;   /* search bar, info tiles, chips */
-  --forest-700: #2d3f33;   /* raised controls */
-  --forest-600: #3b5142;
-  --sage-300: #a9b8a6;     /* secondary text */
-  --leaf-400: #7ec46a;     /* green pills: AI Mode, Small, Home icon, price */
-  --leaf-500: #6cb25a;
-  --mustard-400: #fcc54a;  /* hero + promo card */
-  --mustard-600: #8f7322;  /* "your Coffee" olive-gold headline */
-  --blush-300: #f2b0aa;    /* product tile */
-  --olive-200: #cfd78f;    /* product tile */
-  --periwinkle-300: #9fb2ee; /* iced category icon */
-  --cream-50: #ffffff;     /* white pill CTAs and headings */
-  --red-400: #ff6b5e;
+  /* Sampled from the reference: white screens, black nav/cart sheet, orange accent, pastel tiles. */
+  --white: #ffffff;
+  --gray-50: #f6f7f9;     /* search pill, chips, cards */
+  --gray-100: #eef0f3;    /* raised controls, inputs */
+  --gray-300: #d9dde3;
+  --gray-500: #8b919b;    /* secondary text */
+  --black: #121212;       /* text, selected pill, nav bar, cart sheet, buttons */
+  --orange-400: #f58a4b;  /* centre action button, live dot */
+  --orange-600: #d9692c;
+  --peach-200: #fdd9b5;
+  --pink-200: #fbd5de;
+  --sky-200: #d3e8fb;
+  --lavender-200: #dcd6fb;
+  --butter-200: #fcecb0;
+  --mint-200: #d4f3dc;
+  --green-600: #1f9d55;
+  --red-500: #e5484d;
 
-  /* Motion tokens (Emil Kowalski's curves). */
+/* Motion tokens (Emil Kowalski's curves). */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* Light scope (checkout): the same semantic tokens resolve to a white theme, because the
-   utilities read the primitives directly (`@theme inline`). Leaf is darkened for contrast. */
-.theme-light {
-  --forest-950: #ffffff;
-  --forest-900: #fafbf9;
-  --forest-800: #f3f5f1;
-  --forest-700: #e7ebe4;
-  --forest-600: #d3dacd;
-  --cream-50: #18221c;
-  --sage-300: #5d6b61;
-  --leaf-400: #3b9431;
-  color: var(--cream-50);
-  color-scheme: light;
-}
-.theme-light .card { box-shadow: 0 0 0 1px rgb(24 34 28 / 0.06), 0 1px 2px rgb(24 34 28 / 0.04); }
+/* .theme-light was the white checkout scope; the whole app is light now. */
+.theme-light .card { box-shadow: 0 0 0 1px rgb(18 18 18 / 0.05); }
 
 /* ---------- Layer 2: semantic tokens (what each colour is for) ---------- */
 @theme inline {
-  --color-mist: var(--forest-950);     /* page background */
-  --color-card: var(--forest-800);     /* cards and panels */
-  --color-surface: var(--forest-700);  /* inputs, chips, raised controls */
-  --color-ink: var(--cream-50);        /* main text; also the white pill */
-  --color-muted: var(--sage-300);      /* secondary text */
-  --color-brand: var(--leaf-400);      /* primary action, selection */
-  --color-lime: var(--mustard-400);    /* highlight: cart, bulk, promos */
-  --color-blush: var(--blush-300);
-  --color-olive: var(--olive-200);
-  --color-sky: var(--periwinkle-300);
-  --color-gold: var(--mustard-600);
-  --color-leaf: var(--leaf-500);       /* success / progress */
-  --color-alert: var(--red-400);
-  --font-sans: var(--font-dm-sans);
-  --font-display: var(--font-anton);
+  --color-mist: var(--white);          /* page background; white text on black */
+  --color-card: var(--gray-50);        /* cards, search, chips */
+  --color-surface: var(--gray-100);    /* inputs, raised controls */
+  --color-ink: var(--black);           /* text; also the black pill / buttons / nav */
+  --color-muted: var(--gray-500);      /* secondary text */
+  --color-brand: var(--black);         /* selection: chosen pill, radio, basket bar */
+  --color-lime: var(--orange-400);     /* accent: centre button, live dot, highlights */
+  --color-gold: var(--orange-600);
+  --color-peach: var(--peach-200);
+  --color-blush: var(--pink-200);
+  --color-sky: var(--sky-200);
+  --color-lavender: var(--lavender-200);
+  --color-olive: var(--butter-200);
+  --color-mint: var(--mint-200);
+  --color-leaf: var(--green-600);      /* success / progress */
+  --color-alert: var(--red-500);
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-jakarta);
 }
 
 body {
-  color: var(--color-ink);
-  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  color: var(--black);
+  font-family: var(--font-jakarta), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
-  background: var(--forest-950);
+  background: var(--white);
 }
 
 /* Condensed bold display headings, as in the reference. */
 @layer base {
   h1, h2, .display {
-    font-family: var(--font-anton), sans-serif;
-    font-weight: 400;
-    letter-spacing: 0;
-    line-height: 1.05;
+    font-family: var(--font-jakarta), sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
   }
 }
 
@@ -136,6 +127,28 @@ body {
 .live-dot { animation: live 1.6s var(--ease-out) infinite; }
 @keyframes live { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.4); opacity: 0; } }
 
+/* Cart: the black sheet rises from below, rows and totals follow; numbers roll when they change;
+   the swipe arrows shimmer left to right (constant motion, so linear). The totals card is notched. */
+.cart-sheet { animation: sheet-up 560ms var(--ease-drawer) both; }
+@keyframes sheet-up { from { transform: translateY(60%); opacity: 0; } }
+.cart-sheet { -webkit-mask: radial-gradient(circle 30px at 50% -14px, #0000 98%, #000); mask: radial-gradient(circle 30px at 50% -14px, #0000 98%, #000); }
+.cart-row { animation: rise 420ms var(--ease-out) var(--d, 0ms) both; }
+.qty-roll { display: inline-block; animation: roll 260ms var(--ease-out) both; }
+@keyframes roll { from { transform: translateY(-40%); opacity: 0; } }
+.ticket { -webkit-mask: radial-gradient(circle 26px at 50% -10px, #0000 98%, #000); mask: radial-gradient(circle 26px at 50% -10px, #0000 98%, #000); }
+.swipe-hint > * { animation: hint 1.4s linear infinite; }
+.swipe-hint > *:nth-child(2) { animation-delay: 0.2s; }
+.swipe-hint > *:nth-child(3) { animation-delay: 0.4s; }
+@keyframes hint { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+
+/* Explore tiles rise in once, staggered (occasional screen, so a short entrance is earned). */
+.tile-in { animation: rise 420ms var(--ease-out) var(--d, 0ms) both; }
+
+/* Bottom nav: the curved notch cradling the centre button, and the active item's lift. */
+.nav-notch { -webkit-mask: radial-gradient(circle 42px at 50% -6px, #0000 98%, #000) ; mask: radial-gradient(circle 42px at 50% -6px, #0000 98%, #000); }
+.nav-item { transition: color 200ms ease, transform 160ms var(--ease-out); }
+.nav-item[data-on] svg { transform: translateY(-1px) scale(1.08); transition: transform 300ms var(--ease-out); }
+
 /* Radio / checkbox marks fill in quickly when picked (feedback, tens per session). */
 .option-mark { transition: background-color 150ms ease, border-color 150ms ease; }
 
@@ -175,7 +188,8 @@ body {
   .promo-in { animation-name: fade; animation-duration: 400ms; }
   .basket-bar { transform: none; transition: opacity 200ms ease; }
   .seg-thumb { transition: none; }
-  .section-in, .swap-in { animation-name: fade; }
+  .section-in, .swap-in, .tile-in, .cart-row, .cart-sheet, .qty-roll { animation-name: fade; }
+  .swipe-hint > * { animation: none; opacity: 0.6; }
   .live-dot { animation: none; opacity: 0; }
   .sheet-panel, .sheet-backdrop[data-closing] .sheet-panel { transform: none; transition: none; }
   .toast, .toast[data-closing] { transform: none; }

@@ -73,13 +73,13 @@ Before calling a change done: `npx tsc --noEmit`, `npm run lint`, `npm test`, an
 ## UI and design system
 
 - Phone-first, big tap targets (`min-h-12`), counter ordering in 3 taps.
-- Checkout is a **white** screen: wrap a subtree in `.theme-light` to flip the semantic tokens to the light palette.
-- The look copies the user's reference coffee-app mockup: flat dark-green screens, white pill CTAs, solid leaf-green selected pills, mustard promo card, blush/olive product tiles, floating pill bottom nav (`components/BottomNav.tsx`), full-screen product detail (`components/ProductSheet.tsx`), line icons in `components/icons.tsx`.
-- Three-layer tokens in `app/globals.css`: **primitives** (forest, sage, leaf, mustard, blush, olive, periwinkle, white — sampled from the mockup) → **semantic** Tailwind colours → **component** utilities (`btn`, `btn-primary`, `btn-accent`, `btn-ghost`, `btn-danger`, `card`, `field`, `label`). Use the semantic names in components; no raw hex.
-  - `mist` page background · `card` panels · `surface` inputs/chips · `ink` text (also the cream pill) · `muted` secondary text · `brand` leaf-green action/selection · `lime` mustard highlight · `blush`, `olive` tiles · `sky` iced-category circle · `gold` faded promo type · `leaf` success · `alert` errors.
-- Ordering flow follows food-delivery app patterns (GrabFood as the usability reference, not its branding): one long menu with pinned scroll-spy category chips, small promo banners (`components/AdStrip.tsx`) between the chips and the drinks, drink options in a bottom sheet (`components/BottomSheet.tsx`, `ProductSheet.tsx`: name + price on one line, "Size · Pick 1" / "Add-ons · Optional" rows), a "View basket" bar (`BasketBar.tsx`), and a single-screen checkout whose choices open bottom sheets, with a sticky "Place order" bar. `/cart` redirects to `/checkout`.
-- Fonts: Anton for display headings (`h1`, `h2`, `.display`), DM Sans for body. Inside cards, unselected chips use `bg-surface` so they stand out from `bg-card`.
-- Tailwind 4: custom classes that `@apply` each other must be declared with `@utility`, not plain classes.
+- The look follows the user's latest reference (light coffee-app mockup): **white screens**, a black floating nav with a curved notch and a raised **orange** basket button (`components/BottomNav.tsx`), black selected pills, pastel drink tiles (peach, pink, sky, lavender, butter, mint — `lib/tiles.ts`), and a black cart sheet with swipe-to-checkout (`app/(customer)/cart`, `components/SwipeToConfirm.tsx`).
+- Screens: **Home** `/` (greeting, search, category pills, cover-flow `HeroCarousel`, small `AdStrip` promos), **Explore** `/explore` (staggered two-column grid, item count + filter sheet), **Favorites** `/favorites` (hearts saved on the phone, `lib/favorites.ts`), **Cart** `/cart` → **Checkout** `/checkout` (details + payment in bottom sheets, sticky Place order), **Orders** `/orders`, **Profile** `/account`. No star ratings: the shop has no real reviews.
+- Three-layer tokens in `app/globals.css`: **primitives** (white, grays, black, orange, pastels) → **semantic** Tailwind colours → **component** utilities (`btn`, `btn-primary`, `btn-accent`, `btn-ghost`, `btn-danger`, `card`, `field`, `label`, `press`). Use the semantic names in components; no raw hex.
+  - `mist` white page / white text on black · `card` light gray panels · `surface` inputs · `ink` black text and black pills/buttons · `muted` gray text · `brand` selection (black) · `lime` orange accent · `peach`, `blush`, `sky`, `lavender`, `olive` (butter), `mint` tiles · `gold` deep orange · `leaf` success · `alert` errors.
+- Font: Plus Jakarta Sans for everything (headings 700, tight tracking).
+- Motion uses `--ease-out`, `--ease-in-out`, `--ease-drawer`; every animation has a `prefers-reduced-motion` fallback in `globals.css`.
+- Tailwind 4: custom classes that `@apply` each other must be declared with `@utility`, not plain classes; global element styles live in `@layer base` so utilities can override them.
 
 ## Working conventions
 

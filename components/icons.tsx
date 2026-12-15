@@ -74,3 +74,12 @@ export const CloseIcon = ({ className = "h-5 w-5" }: P) => (
 export const ClipIcon = ({ className = "h-5 w-5" }: P) => (
   <svg {...base} className={className}><path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.7 17.2a1.7 1.7 0 0 1-2.4-2.4L15 7" /></svg>
 );
+export const HeartIcon = ({ className = "h-5 w-5", filled = false }: P & { filled?: boolean }) => (
+  <svg {...base} className={className} fill={filled ? "currentColor" : "none"}><path d="M12 20s-7.5-4.6-9.2-9.4C1.6 7.2 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.2 4.4 6.6C19.5 15.4 12 20 12 20Z" /></svg>
+);
+export const BasketIcon = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}><path d="M4 10h16l-1.6 9a2 2 0 0 1-2 1.6H7.6a2 2 0 0 1-2-1.6L4 10Z" /><path d="M8.5 10 11 4M15.5 10 13 4M3 10h18M9 14v3M15 14v3" /></svg>
+);
+export const FilterIcon = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+);

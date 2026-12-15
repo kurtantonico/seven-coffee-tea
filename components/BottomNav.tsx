@@ -4,51 +4,61 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { CART_ADDED_EVENT, cartTotals, useCart } from "@/lib/cart";
-import { BagIcon, HomeIcon, ReceiptIcon, UserIcon } from "./icons";
+import { BasketIcon, HeartIcon, HomeIcon, ReceiptIcon, UserIcon } from "./icons";
 
-/** Floating pill nav, as in the reference: the active item is a white pill with a green icon circle. */
+/**
+ * Black floating nav with a curved notch holding a raised orange basket button, after the
+ * reference. Each add pops the basket count, so the add lands where the basket lives.
+ */
 export function BottomNav() {
   const path = usePathname();
   const { lines } = useCart();
   const { cups } = cartTotals(lines);
-
-  // Row 2: the badge pops when a drink is added, so the add lands where the cart lives.
-  // Driven by the add event (not the count), so hydrating a saved cart never pops it.
   const badgeRef = useRef<HTMLSpanElement>(null);
+  const fabRef = useRef<HTMLAnchorElement>(null);
+
   useEffect(() => {
     const pop = () => requestAnimationFrame(() => {
-      const el = badgeRef.current;
-      if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      el.animate([{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1)" }],
-        { duration: 300, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const ease = "cubic-bezier(0.23, 1, 0.32, 1)";
+      badgeRef.current?.animate([{ transform: "scale(1)" }, { transform: "scale(1.3)" }, { transform: "scale(1)" }], { duration: 300, easing: ease });
+      fabRef.current?.animate([{ transform: "translateY(0)" }, { transform: "translateY(-6px)" }, { transform: "translateY(0)" }], { duration: 360, easing: ease });
     });
     window.addEventListener(CART_ADDED_EVENT, pop);
     return () => window.removeEventListener(CART_ADDED_EVENT, pop);
   }, []);
-  const items = [
-    { href: "/", label: "Home", icon: HomeIcon, active: path === "/" },
-    { href: "/orders", label: "Orders", icon: ReceiptIcon, active: path.startsWith("/track") || path === "/orders" },
-    { href: "/checkout", label: "Cart", icon: BagIcon, active: path === "/checkout", badge: cups },
-    { href: "/account", label: "Account", icon: UserIcon, active: path === "/account" },
-  ];
-  // Checkout has its own sticky "Place order" bar, so the nav steps aside there.
+
   if (path === "/checkout") return null;
+  const left = [
+    { href: "/", label: "Home", Icon: HomeIcon, on: path === "/" || path === "/explore" },
+    { href: "/favorites", label: "Favorite", Icon: HeartIcon, on: path === "/favorites" },
+  ];
+  const right = [
+    { href: "/orders", label: "Orders", Icon: ReceiptIcon, on: path === "/orders" || path.startsWith("/track") },
+    { href: "/account", label: "Profile", Icon: UserIcon, on: path === "/account" },
+  ];
+  const item = ({ href, label, Icon, on }: (typeof left)[number]) => (
+    <Link key={label} href={href} aria-current={on ? "page" : undefined}
+      className={`nav-item press flex flex-1 flex-col items-center gap-1 py-1 text-[11px] font-medium ${on ? "text-mist" : "text-mist/55"}`} data-on={on || undefined}>
+      <Icon className="h-5 w-5" />{label}
+    </Link>
+  );
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
-      <ul className="flex items-center gap-1.5 rounded-full bg-card/95 p-1.5 shadow-2xl shadow-black/50 backdrop-blur">
-        {items.map(({ href, label, icon: Icon, active, badge }) => (
-          <li key={label}>
-            <Link href={href} aria-label={label} aria-current={active ? "page" : undefined}
-              className={`press relative flex h-12 items-center gap-2 rounded-full ${active ? "bg-ink pl-1 pr-5 text-mist" : "w-12 justify-center bg-surface text-ink"}`}>
-              <span className={`flex h-10 w-10 items-center justify-center rounded-full ${active ? "bg-brand text-mist" : ""}`}><Icon /></span>
-              {active && <span className="text-sm font-semibold">{label}</span>}
-              {!!badge && (
-                <span ref={badgeRef} className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-lime px-1 text-xs font-bold text-mist">{badge}</span>
-              )}
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-3 z-40 flex justify-center px-3">
+      <div className="relative w-full max-w-md">
+        <div className="nav-notch flex h-[68px] items-center rounded-[34px] bg-ink px-3 shadow-2xl shadow-black/30">
+          <div className="flex flex-1">{left.map(item)}</div>
+          <div className="w-20 shrink-0" />
+          <div className="flex flex-1">{right.map(item)}</div>
+        </div>
+        <Link ref={fabRef} href="/cart" aria-label={`Basket${cups ? `, ${cups} items` : ""}`}
+          className="press absolute left-1/2 top-0 flex h-16 w-16 -translate-x-1/2 -translate-y-[38%] items-center justify-center rounded-full bg-lime text-mist shadow-lg shadow-lime/40">
+          <BasketIcon className="h-6 w-6" />
+          {cups > 0 && (
+            <span ref={badgeRef} className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-xs font-bold text-mist ring-2 ring-mist">{cups}</span>
+          )}
+        </Link>
+      </div>
     </nav>
   );
 }

@@ -9,7 +9,7 @@ export function LoginForm({ notice, next }: { notice?: string; next: string }) {
   return (
     <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="next" value={next} />
-      {notice && <p className="rounded-2xl bg-lime p-3 text-sm text-mist">{notice}</p>}
+      {notice && <p className="rounded-2xl bg-peach p-3 text-sm text-ink">{notice}</p>}
       <input name="identifier" aria-label="Email or username" placeholder="Email or username" autoComplete="username"
         autoCapitalize="none" spellCheck={false} className="field" required />
       <input name="secret" type="password" aria-label="Password" placeholder="Password" autoComplete="current-password"

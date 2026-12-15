@@ -16,9 +16,9 @@ export function AdStrip({ menu, open, onCategory, onProduct }: {
   const find = (name: string) => all.find((p) => p.name === name);
   const ads = [
     { title: "New: Refreshers", body: "Watermelon Lemonade, berries & more", tone: "bg-blush", drink: find("Watermelon Lemonade"), go: () => onCategory("Refreshers") },
-    { title: "Barista's pick", body: "Salty Cream Matcha — creamy and bright", tone: "bg-olive", drink: find("Salty Cream Matcha"), go: () => { const p = find("Salty Cream Matcha"); if (p) onProduct(p); } },
+    { title: "Barista's pick", body: "Salty Cream Matcha — creamy and bright", tone: "bg-lavender", drink: find("Salty Cream Matcha"), go: () => { const p = find("Salty Cream Matcha"); if (p) onProduct(p); } },
     { title: "Bulk orders", body: "10–30 cups · book 2 hours ahead", tone: "bg-sky", drink: find("Caramel Macchiato"), go: () => onCategory("Coffee") },
-    { title: open ? "Pay with GCash" : "Schedule ahead", body: open ? "Online checkout or scan the QR" : "Order now, pick up when we open", tone: "bg-lime", drink: find("Oreo Milo Lava"), go: () => onCategory("Frappe") },
+    { title: open ? "Pay with GCash" : "Schedule ahead", body: open ? "Online checkout or scan the QR" : "Order now, pick up when we open", tone: "bg-peach", drink: find("Oreo Milo Lava"), go: () => onCategory("Frappe") },
   ];
 
   const track = useRef<HTMLDivElement>(null);
@@ -56,10 +56,10 @@ export function AdStrip({ menu, open, onCategory, onProduct }: {
         {ads.map((a, i) => (
           <button key={a.title} type="button" onClick={a.go} aria-label={`${a.title}: ${a.body}`} aria-hidden={i !== index}
             tabIndex={i === index ? 0 : -1}
-            className={`relative flex h-28 w-full shrink-0 snap-start snap-always items-center overflow-hidden px-5 text-left text-mist ${a.tone}`}>
+            className={`relative flex h-28 w-full shrink-0 snap-start snap-always items-center overflow-hidden px-5 text-left text-ink ${a.tone}`}>
             <span className="relative z-10 max-w-[60%]">
-              <span className="display block text-2xl">{a.title}</span>
-              <span className="mt-1 block text-xs leading-snug text-mist/80">{a.body}</span>
+              <span className="block text-xl font-bold">{a.title}</span>
+              <span className="mt-1 block text-xs leading-snug text-ink/70">{a.body}</span>
             </span>
             {a.drink && <DrinkImage src={a.drink.imageUrl} name={a.drink.name} className="absolute -bottom-4 right-4 h-36 w-auto rotate-6" />}
           </button>
@@ -68,7 +68,7 @@ export function AdStrip({ menu, open, onCategory, onProduct }: {
       <div className="pointer-events-none absolute bottom-2 left-5 flex gap-1.5">
         {ads.map((a, i) => (
           <button key={a.title} type="button" aria-label={`Show ${a.title}`} onClick={() => goTo(i)}
-            className={`pointer-events-auto h-1.5 rounded-full bg-mist transition-[width,opacity] duration-300 ease-[var(--ease-in-out)] ${i === index ? "w-5 opacity-90" : "w-1.5 opacity-40"}`} />
+            className={`pointer-events-auto h-1.5 rounded-full bg-ink transition-[width,opacity] duration-300 ease-[var(--ease-in-out)] ${i === index ? "w-5 opacity-90" : "w-1.5 opacity-40"}`} />
         ))}
       </div>
     </div>
