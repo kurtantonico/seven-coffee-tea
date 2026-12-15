@@ -7,7 +7,7 @@ export function LoginForm({ notice }: { notice?: string }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(staffLogin, {});
   return (
     <form action={action} className="card flex flex-col gap-4">
-      {notice && <p className="rounded-lg bg-caramel/20 p-3 text-sm">{notice}</p>}
+      {notice && <p className="rounded-lg bg-brand/20 p-3 text-sm">{notice}</p>}
       <div>
         <label className="label" htmlFor="username">Username</label>
         <input id="username" name="username" autoComplete="username" autoCapitalize="none" className="field" required />

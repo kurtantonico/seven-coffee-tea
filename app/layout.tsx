@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "Order coffee, milk tea and frappe from Seven Coffee & Tea.",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#3b2416" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0b1630" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -27,7 +27,7 @@ export function StaffNav({ role }: { role: Role }) {
         const active = path === l.href || path.startsWith(l.href + "/");
         return (
           <Link key={l.href} href={l.href}
-            className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${active ? "bg-caramel text-espresso" : "text-foam/80 hover:bg-foam/10"}`}>
+            className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${active ? "bg-lime text-ink" : "text-card/80 hover:bg-card/10"}`}>
             {l.label}
           </Link>
         );

@@ -10,14 +10,14 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   const { data: settings } = await supabase.from("settings").select("idle_minutes").eq("id", 1).single();
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <header className="sticky top-0 z-20 bg-espresso text-foam">
+      <header className="sticky top-0 z-20 bg-ink text-card">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <div>
-            <p className="text-xs uppercase tracking-widest text-caramel">Seven Coffee &amp; Tea</p>
+            <p className="text-xs uppercase tracking-widest text-lime">Seven Coffee &amp; Tea</p>
             <p className="font-semibold">{me.displayName} · <span className="capitalize">{me.role}</span></p>
           </div>
           <form action={staffLogout}>
-            <button className="btn min-h-10 border border-foam/30 text-sm">Log out</button>
+            <button className="btn min-h-10 border border-card/30 text-sm">Log out</button>
           </form>
         </div>
         <StaffNav role={me.role} />

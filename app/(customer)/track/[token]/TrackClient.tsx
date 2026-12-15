@@ -32,11 +32,11 @@ export function TrackClient({ token, initial, uploadFailed }: { token: string; i
   return (
     <div className="flex flex-col gap-4">
       <div className="card flex flex-col gap-2">
-        <p className="text-sm text-roast">Order code — show this at the counter</p>
+        <p className="text-sm text-muted">Order code — show this at the counter</p>
         <p className="text-3xl font-black tracking-wide">{order.code}</p>
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={order.status} />
-          {order.pickupAt && <span className="text-sm text-roast">{order.fulfilment === "pickup" ? "Pickup" : "Delivery"}: {TIME.format(new Date(order.pickupAt))}</span>}
+          {order.pickupAt && <span className="text-sm text-muted">{order.fulfilment === "pickup" ? "Pickup" : "Delivery"}: {TIME.format(new Date(order.pickupAt))}</span>}
         </div>
       </div>
 
@@ -51,10 +51,10 @@ export function TrackClient({ token, initial, uploadFailed }: { token: string; i
         <ol className="card flex flex-col gap-3" aria-label="Order progress">
           {steps.map((s, i) => (
             <li key={s} className="flex items-center gap-3">
-              <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${i <= at ? "bg-leaf text-white" : "bg-espresso/10 text-roast"}`}>
+              <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${i <= at ? "bg-leaf text-white" : "bg-ink/10 text-muted"}`}>
                 {i < at ? "✓" : i + 1}
               </span>
-              <span className={i === at ? "font-bold" : i < at ? "" : "text-roast"}>{STATUS_LABEL[s]}</span>
+              <span className={i === at ? "font-bold" : i < at ? "" : "text-muted"}>{STATUS_LABEL[s]}</span>
             </li>
           ))}
         </ol>
@@ -72,13 +72,13 @@ export function TrackClient({ token, initial, uploadFailed }: { token: string; i
             <Peso value={i.lineTotal} />
           </div>
         ))}
-        <div className="flex justify-between border-t border-espresso/10 pt-2 font-bold"><span>Total</span><Peso value={order.total} /></div>
+        <div className="flex justify-between border-t border-ink/10 pt-2 font-bold"><span>Total</span><Peso value={order.total} /></div>
         <div className="flex justify-between text-sm"><span>Paid</span><Peso value={order.amountPaid} /></div>
         {order.balance > 0 && !["cancelled", "awaiting_verification"].includes(order.status) && (
           <div className="flex justify-between text-sm font-semibold text-alert"><span>Balance due</span><Peso value={order.balance} /></div>
         )}
       </div>
-      <p className="text-center text-xs text-roast">Keep this page open or bookmark it to follow your order.</p>
+      <p className="text-center text-xs text-muted">Keep this page open or bookmark it to follow your order.</p>
     </div>
   );
 }
@@ -104,10 +104,10 @@ function ReUpload({ token, order, reason, onDone }: { token: string; order: View
       <input type="hidden" name="amount" value={amount} />
       {order.minDown < order.balance && (
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" aria-pressed={amount === "full"} onClick={() => setAmount("full")} className={`btn flex-col gap-0 border ${amount === "full" ? "border-caramel bg-caramel/20" : "border-espresso/15 bg-white"}`}>
+          <button type="button" aria-pressed={amount === "full"} onClick={() => setAmount("full")} className={`btn flex-col gap-0 border ${amount === "full" ? "border-brand bg-brand/20" : "border-ink/15 bg-white"}`}>
             <span>Full</span><Peso value={order.balance} className="text-sm font-normal" />
           </button>
-          <button type="button" aria-pressed={amount === "min"} onClick={() => setAmount("min")} className={`btn flex-col gap-0 border ${amount === "min" ? "border-caramel bg-caramel/20" : "border-espresso/15 bg-white"}`}>
+          <button type="button" aria-pressed={amount === "min"} onClick={() => setAmount("min")} className={`btn flex-col gap-0 border ${amount === "min" ? "border-brand bg-brand/20" : "border-ink/15 bg-white"}`}>
             <span>Down payment</span><Peso value={order.minDown} className="text-sm font-normal" />
           </button>
         </div>

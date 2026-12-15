@@ -17,13 +17,13 @@ export function ProductSheet({ product, addons, onAdd, onClose }: {
   const unitPrice = size.price + chosen.reduce((s, a) => s + a.price, 0);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-espresso/50 sm:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 sm:items-center" onClick={onClose}>
       <div role="dialog" aria-label={product.name} onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-foam p-5 sm:rounded-3xl">
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-card p-5 sm:rounded-3xl">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold">{product.name}</h2>
-            <p className="text-sm text-roast">{product.description}</p>
+            <p className="text-sm text-muted">{product.description}</p>
           </div>
           <button onClick={onClose} className="btn-ghost min-h-10 px-3" aria-label="Close">✕</button>
         </div>
@@ -34,7 +34,7 @@ export function ProductSheet({ product, addons, onAdd, onClose }: {
             <div className="grid grid-cols-2 gap-2">
               {product.sizes.map((s) => (
                 <button key={s.id} type="button" onClick={() => setSizeId(s.id)} aria-pressed={s.id === sizeId}
-                  className={`btn flex-col gap-0 border ${s.id === sizeId ? "border-caramel bg-caramel/20" : "border-espresso/15 bg-white"}`}>
+                  className={`btn flex-col gap-0 border ${s.id === sizeId ? "border-brand bg-brand/20" : "border-ink/15 bg-white"}`}>
                   <span>{s.name}</span><Peso value={s.price} className="text-sm font-normal" />
                 </button>
               ))}
@@ -51,7 +51,7 @@ export function ProductSheet({ product, addons, onAdd, onClose }: {
                 return (
                   <button key={a.id} type="button" aria-pressed={on}
                     onClick={() => setAddonIds(on ? addonIds.filter((x) => x !== a.id) : [...addonIds, a.id])}
-                    className={`btn justify-between border text-sm ${on ? "border-caramel bg-caramel/20" : "border-espresso/15 bg-white"}`}>
+                    className={`btn justify-between border text-sm ${on ? "border-brand bg-brand/20" : "border-ink/15 bg-white"}`}>
                     <span>{a.name}</span><span className="font-normal">+<Peso value={a.price} /></span>
                   </button>
                 );

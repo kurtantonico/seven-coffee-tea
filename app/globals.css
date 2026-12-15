@@ -1,31 +1,38 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-espresso: #3b2416;
-  --color-roast: #6b4226;
-  --color-caramel: #c8873a;
-  --color-cream: #f7f1e8;
-  --color-foam: #fffaf3;
-  --color-leaf: #2f7d4f;
-  --color-alert: #b3261e;
+  /* PayMongo-style palette: deep navy, electric blue, lime accent. */
+  --color-ink: #0b1630;
+  --color-muted: #4a5878;
+  --color-brand: #2d6bff;
+  --color-lime: #c6f432;
+  --color-mist: #eef3ff;
+  --color-card: #ffffff;
+  --color-leaf: #12a150;
+  --color-alert: #d93025;
   --font-sans: var(--font-geist-sans);
 }
 
 body {
-  background: var(--color-cream);
-  color: var(--color-espresso);
+  color: var(--color-ink);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
+  /* Soft Workspace-style gradient wash. */
+  background:
+    radial-gradient(1200px 600px at 100% 0%, #dce8ff 0%, transparent 60%),
+    radial-gradient(900px 500px at 0% 100%, #e3f6ff 0%, transparent 55%),
+    linear-gradient(180deg, #f6f9ff 0%, #eef3ff 100%);
+  background-attachment: fixed;
 }
 
 /* Big, clear tap targets everywhere (5.2.5). */
 @utility btn {
   @apply inline-flex min-h-12 items-center justify-center rounded-xl px-4 text-base font-semibold transition active:scale-[0.98] disabled:opacity-40;
 }
-@utility btn-primary { @apply btn bg-espresso text-foam; }
-@utility btn-accent { @apply btn bg-caramel text-espresso; }
-@utility btn-ghost { @apply btn border border-espresso/20 bg-foam text-espresso; }
+@utility btn-primary { @apply btn bg-gradient-to-r from-brand to-[#1f4fd8] text-white shadow-md shadow-brand/25; }
+@utility btn-accent { @apply btn bg-lime text-ink; }
+@utility btn-ghost { @apply btn border border-ink/20 bg-card text-ink; }
 @utility btn-danger { @apply btn bg-alert text-white; }
-@utility card { @apply rounded-2xl bg-foam p-4 shadow-sm ring-1 ring-espresso/10; }
-@utility field { @apply min-h-12 w-full rounded-xl border border-espresso/20 bg-white px-3 text-base outline-none focus:border-caramel focus:ring-2 focus:ring-caramel/30; }
-@utility label { @apply mb-1 block text-sm font-medium text-roast; }
+@utility card { @apply rounded-3xl bg-white/85 p-4 shadow-[0_8px_30px_rgba(45,107,255,0.08)] ring-1 ring-ink/5 backdrop-blur; }
+@utility field { @apply min-h-12 w-full rounded-xl border border-ink/20 bg-white px-3 text-base outline-none focus:border-brand focus:ring-4 focus:ring-brand/15; }
+@utility label { @apply mb-1 block text-sm font-medium text-muted; }

@@ -9,7 +9,7 @@ export default async function StaffLoginPage({ searchParams }: { searchParams: P
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
       <div className="text-center">
-        <p className="text-sm font-semibold uppercase tracking-widest text-caramel">Staff only</p>
+        <p className="text-sm font-semibold uppercase tracking-widest text-brand">Staff only</p>
         <h1 className="text-3xl font-bold">Seven Coffee &amp; Tea</h1>
       </div>
       <LoginForm notice={notice} />

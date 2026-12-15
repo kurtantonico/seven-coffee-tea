@@ -10,7 +10,7 @@ export default async function MenuPage() {
   return (
     <>
       {!open && (
-        <p className="mb-4 rounded-xl bg-caramel/25 p-3 text-sm font-medium">
+        <p className="mb-4 rounded-xl bg-brand/25 p-3 text-sm font-medium">
           We&apos;re closed right now — you can schedule for our next opening.
         </p>
       )}

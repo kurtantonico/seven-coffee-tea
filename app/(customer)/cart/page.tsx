@@ -23,15 +23,15 @@ export default function CartPage() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Your cart</h1>
-        {isBulk(cups) && <span className="rounded-full bg-caramel px-3 py-1 text-sm font-semibold">Bulk order</span>}
+        {isBulk(cups) && <span className="rounded-full bg-lime px-3 py-1 text-sm font-semibold">Bulk order</span>}
       </div>
       <ul className="flex flex-col gap-3">
         {lines.map((l, i) => (
           <li key={`${l.sizeId}-${l.addonIds.join()}`} className="card flex flex-col gap-3">
             <div className="flex justify-between gap-3">
               <div>
-                <p className="font-semibold">{l.name} <span className="font-normal text-roast">· {l.sizeName}</span></p>
-                {l.addonNames.length > 0 && <p className="text-sm text-roast">+ {l.addonNames.join(", ")}</p>}
+                <p className="font-semibold">{l.name} <span className="font-normal text-muted">· {l.sizeName}</span></p>
+                {l.addonNames.length > 0 && <p className="text-sm text-muted">+ {l.addonNames.join(", ")}</p>}
               </div>
               <Peso value={l.unitPrice * l.qty} className="font-semibold" />
             </div>
@@ -47,7 +47,7 @@ export default function CartPage() {
         ))}
       </ul>
       {isBulk(cups) && !cupError && (
-        <p className="rounded-xl bg-caramel/20 p-3 text-sm">
+        <p className="rounded-xl bg-brand/20 p-3 text-sm">
           Bulk orders (10–30 cups) must be scheduled at least 2 hours ahead and need at least a 50% down payment.
         </p>
       )}

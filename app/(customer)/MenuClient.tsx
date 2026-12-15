@@ -21,10 +21,10 @@ export function MenuClient({ menu }: { menu: Menu }) {
 
   return (
     <>
-      <div role="tablist" aria-label="Categories" className="sticky top-[68px] z-20 -mx-4 mb-4 flex gap-2 overflow-x-auto bg-cream px-4 py-2">
+      <div role="tablist" aria-label="Categories" className="sticky top-[68px] z-20 -mx-4 mb-4 flex gap-2 overflow-x-auto bg-mist px-4 py-2">
         {menu.categories.map((c) => (
           <button key={c.id} role="tab" aria-selected={c.id === category.id} onClick={() => setTab(c.id)}
-            className={`btn min-h-11 whitespace-nowrap rounded-full ${c.id === category.id ? "bg-espresso text-foam" : "bg-foam ring-1 ring-espresso/15"}`}>
+            className={`btn min-h-11 whitespace-nowrap rounded-full ${c.id === category.id ? "bg-ink text-card" : "bg-card ring-1 ring-ink/15"}`}>
             {c.name}
           </button>
         ))}
@@ -37,7 +37,7 @@ export function MenuClient({ menu }: { menu: Menu }) {
               <DrinkImage src={p.imageUrl} name={p.name} category={catName(p.categoryId)} className="aspect-square w-full" />
               <span className="flex flex-1 flex-col gap-1 p-3">
                 <span className="font-semibold leading-tight">{p.name}</span>
-                <span className="text-sm text-roast">from <Peso value={p.sizes[0].price} /></span>
+                <span className="text-sm text-muted">from <Peso value={p.sizes[0].price} /></span>
               </span>
             </button>
           </li>
@@ -52,7 +52,7 @@ export function MenuClient({ menu }: { menu: Menu }) {
       {toast && <div role="status" className="fixed inset-x-0 top-20 z-40 mx-auto w-fit rounded-full bg-leaf px-4 py-2 text-sm font-semibold text-white shadow">{toast}</div>}
 
       {cups > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-cream via-cream to-transparent p-4">
+        <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-mist via-mist to-transparent p-4">
           <Link href="/cart" className="btn-primary mx-auto flex max-w-3xl justify-between">
             <span>View cart · {cups} {cups === 1 ? "cup" : "cups"}</span><Peso value={subtotal} />
           </Link>
