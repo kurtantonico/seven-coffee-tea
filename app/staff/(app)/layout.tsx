@@ -2,7 +2,7 @@ import { IdleLogout } from "@/components/IdleLogout";
 import { StaffNav } from "@/components/StaffNav";
 import { requireStaff } from "@/lib/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { staffLogout } from "@/app/login/actions";
+import { signOut } from "@/app/login/actions";
 
 export default async function StaffLayout({ children }: { children: React.ReactNode }) {
   const me = await requireStaff(["barista", "cashier"]);
@@ -16,7 +16,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
             <p className="text-xs uppercase tracking-widest text-lime">Seven Coffee &amp; Tea</p>
             <p className="font-semibold">{me.displayName} · <span className="capitalize">{me.role}</span></p>
           </div>
-          <form action={staffLogout}>
+          <form action={signOut}>
             <button className="btn min-h-10 border border-ink/15 text-sm">Log out</button>
           </form>
         </div>

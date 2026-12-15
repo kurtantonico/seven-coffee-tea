@@ -55,6 +55,8 @@ The plan (`docs/superpowers/plans/2026-12-15-seven-coffee-app.md`) has each rema
 6. **Test data.** Every integration-test run deletes all `TEST %` orders, so there is no sample order waiting in Verify; place one from the customer site to try Task 9.
 7. **Menu prices.** The 11 drinks and photos come from the owner's menu board; their prices are placeholders to confirm.
 
+8. **Social sign-in.** Code is ready; each provider needs switching on in Supabase → Authentication → Providers (Google: Google Cloud OAuth client; Facebook: Meta app; Apple: paid Apple Developer account). In Authentication → URL Configuration set Site URL to the Vercel domain and add `https://<domain>/auth/callback` and `http://localhost:3000/auth/callback` to Redirect URLs. Buttons appear automatically once a provider is enabled.
+
 ## Decisions made along the way (rulings)
 
 - vite added as a dev dependency (vitest 4 peer).

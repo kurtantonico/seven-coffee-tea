@@ -2,22 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef } from "react";
 import { CART_ADDED_EVENT, cartTotals, useCart } from "@/lib/cart";
 import { BagIcon, HomeIcon, ReceiptIcon, UserIcon } from "./icons";
-
-export const LAST_ORDER_KEY = "s7-last-order";
-
-function lastOrder(): string | null {
-  try { return localStorage.getItem(LAST_ORDER_KEY); } catch { return null; }
-}
 
 /** Floating pill nav, as in the reference: the active item is a white pill with a green icon circle. */
 export function BottomNav() {
   const path = usePathname();
   const { lines } = useCart();
   const { cups } = cartTotals(lines);
-  const token = useSyncExternalStore(() => () => {}, lastOrder, () => null);
 
   // Row 2: the badge pops when a drink is added, so the add lands where the cart lives.
   // Driven by the add event (not the count), so hydrating a saved cart never pops it.
@@ -34,9 +27,9 @@ export function BottomNav() {
   }, []);
   const items = [
     { href: "/", label: "Home", icon: HomeIcon, active: path === "/" },
-    { href: token ? `/track/${token}` : "/orders", label: "Orders", icon: ReceiptIcon, active: path.startsWith("/track") || path === "/orders" },
+    { href: "/orders", label: "Orders", icon: ReceiptIcon, active: path.startsWith("/track") || path === "/orders" },
     { href: "/checkout", label: "Cart", icon: BagIcon, active: path === "/checkout", badge: cups },
-    { href: "/login", label: "Account", icon: UserIcon, active: false },
+    { href: "/account", label: "Account", icon: UserIcon, active: path === "/account" },
   ];
   // Checkout has its own sticky "Place order" bar, so the nav steps aside there.
   if (path === "/checkout") return null;

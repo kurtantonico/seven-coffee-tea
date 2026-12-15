@@ -1,7 +1,9 @@
 "use server";
 
 import { z } from "zod";
+import { getCustomer } from "@/lib/customer";
 import { createAdminSupabase } from "@/lib/supabase/admin";
+import { createServerSupabase } from "@/lib/supabase/server";
 import { submitProof } from "@/lib/proof-server";
 import { cupCount, isBulk, validateCups, validatePickupTime } from "@/lib/rules";
 import { manilaInstant } from "@/lib/slots";
@@ -75,6 +77,18 @@ export async function placeOnlineOrder(_prev: CheckoutResult, form: FormData): P
   });
   if (error) return { error: error.message };
   const order = data as { order_id: string; tracking_token: string; total: number; min_down: number };
+
+  // Signed-in customer: the order joins their history, and details typed here for the
+  // first time are saved so the next checkout is already filled in.
+  const me = await getCustomer();
+  if (me) {
+    await db.rpc("link_order_to_customer", { p_order: order.order_id, p_customer: me.id });
+    const address = p.fulfilment === "delivery" && p.address ? p.address : me.address;
+    if (!me.phone || address !== me.address || !me.fullName) {
+      const supabase = await createServerSupabase();
+      await supabase.rpc("save_my_profile", { p_name: me.fullName || p.name, p_phone: me.phone || p.phone, p_address: address });
+    }
+  }
   const amount = p.payAmount === "min" ? order.min_down : order.total;
 
   if (p.payPath === "gateway") {

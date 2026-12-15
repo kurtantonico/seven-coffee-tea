@@ -10,6 +10,7 @@ import {
 } from "@/components/icons";
 import { Peso } from "@/components/Peso";
 import { cartTotals, useCart } from "@/lib/cart";
+import { rememberOrder } from "@/lib/order-history";
 import type { Menu } from "@/lib/menu-types";
 import { validateProofFile } from "@/lib/proof";
 import { repriceCart } from "@/lib/reprice";
@@ -29,8 +30,9 @@ const manilaNow = () => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Manil
  * rows (where, when, who, what, how to pay) that open bottom sheets only when there is a
  * choice to make, and a sticky "Place order" bar with the total.
  */
-export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled }: {
+export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled, profile }: {
   menu: Menu; settings: Settings; open: boolean; days: Opt[]; times: Opt[]; gatewayEnabled: boolean;
+  profile: { name: string; phone: string; address: string } | null;
 }) {
   const router = useRouter();
   const cart = useCart();
@@ -64,14 +66,15 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
 
   const { clear, setQty } = cart;
   useEffect(() => {
-    if (state.trackingToken) { try { localStorage.setItem("s7-last-order", state.trackingToken); } catch { /* ignore */ } }
+    if (state.trackingToken) rememberOrder(state.trackingToken);
     if (state.redirectUrl) { clear(); window.location.assign(state.redirectUrl); }
     else if (state.trackingToken) { clear(); router.push(`/track/${state.trackingToken}${state.error ? "?upload=failed" : ""}`); }
   }, [state, clear, router]);
 
   if (cart.lines.length === 0 && !state.trackingToken) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center gap-4 text-center">
+      <div className="theme-light flex min-h-[70vh] flex-col items-center justify-center gap-4 text-center">
+        <div aria-hidden className="fixed inset-0 -z-10 bg-mist" />
         <h1 className="text-4xl">Your basket is empty</h1>
         <p className="text-muted">Add a drink to start your order.</p>
         <Link href="/" className="btn-primary w-full max-w-xs">Browse the menu</Link>
@@ -85,7 +88,8 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
   const payText = payPath === "gateway" ? "GCash" : "GCash QR";
 
   return (
-    <form action={action} className="flex flex-col gap-3 pb-36">
+    <form action={action} className="theme-light flex flex-col gap-3 pb-36">
+      <div aria-hidden className="fixed inset-0 -z-10 bg-mist" />
       <input type="hidden" name="lines" value={JSON.stringify(lines.map(({ productId, sizeId, addonIds, qty }) => ({ productId, sizeId, addonIds, qty })))} />
       <input type="hidden" name="fulfilment" value={fulfilment} />
       <input type="hidden" name="when" value={effectiveWhen} />
@@ -99,7 +103,7 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
       </div>
 
       {/* Pickup / Delivery switch with a sliding thumb */}
-      <div className="relative grid grid-cols-2 rounded-full bg-card p-1" role="radiogroup" aria-label="Pickup or delivery">
+      <div className="section-in relative grid grid-cols-2 rounded-full bg-card p-1" role="radiogroup" aria-label="Pickup or delivery">
         <span aria-hidden className="seg-thumb absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-ink" data-right={fulfilment === "delivery" || undefined} />
         {(["pickup", "delivery"] as const).map((f) => (
           <button key={f} type="button" role="radio" aria-checked={fulfilment === f} onClick={() => setFulfilment(f)}
@@ -114,15 +118,15 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
       )}
 
       {/* Where + when */}
-      <section className="card flex flex-col divide-y divide-ink/5 p-0">
+      <section style={{ "--d": "40ms" } as React.CSSProperties} className="section-in card flex flex-col divide-y divide-ink/5 p-0">
         {fulfilment === "pickup" ? (
-          <Row icon={<StoreIcon />} title="Pick up at Seven Coffee & Tea" sub="Show your order code at the counter" />
+          <div key="pickup" className="swap-in"><Row icon={<StoreIcon />} title="Pick up at Seven Coffee & Tea" sub="Show your order code at the counter" /></div>
         ) : (
-          <div className="flex gap-3 p-4">
+          <div key="delivery" className="swap-in flex gap-3 p-4">
             <span className="mt-0.5 text-brand"><PinIcon /></span>
             <div className="flex-1">
               <label htmlFor="address" className="text-sm font-semibold">Deliver to</label>
-              <textarea id="address" name="address" rows={2} required placeholder="House no., street, barangay, landmark"
+              <textarea id="address" name="address" rows={2} required defaultValue={profile?.address} placeholder="House no., street, barangay, landmark"
                 className="mt-1 w-full resize-none rounded-xl bg-surface px-3 py-2 text-sm outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-brand/40" />
               <p className="mt-1 text-xs text-muted">{settings.serviceArea} · <Peso value={settings.deliveryFee} /> delivery fee</p>
             </div>
@@ -133,19 +137,19 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
       </section>
 
       {/* Contact */}
-      <section className="card flex flex-col gap-2 p-4">
+      <section style={{ "--d": "80ms" } as React.CSSProperties} className="section-in card flex flex-col gap-2 p-4">
         <p className="flex items-center gap-2 text-sm font-semibold"><span className="text-brand"><UserIcon className="h-4 w-4" /></span>Your details</p>
         <div className="grid grid-cols-2 gap-2">
-          <input name="name" aria-label="Name" placeholder="Name" autoComplete="name" required maxLength={80}
+          <input name="name" aria-label="Name" placeholder="Name" defaultValue={profile?.name} autoComplete="name" required maxLength={80}
             className="h-11 rounded-xl bg-surface px-3 text-sm outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-brand/40" />
-          <input name="phone" aria-label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" required placeholder="09XX XXX XXXX"
+          <input name="phone" aria-label="Mobile number" type="tel" defaultValue={profile?.phone} inputMode="tel" autoComplete="tel" required placeholder="09XX XXX XXXX"
             pattern="(09|\+639)\d{9}" title="09XXXXXXXXX or +639XXXXXXXXX"
             className="h-11 rounded-xl bg-surface px-3 text-sm outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-brand/40" />
         </div>
       </section>
 
       {/* Order summary with inline quantity */}
-      <section className="card p-4">
+      <section style={{ "--d": "120ms" } as React.CSSProperties} className="section-in card p-4">
         <div className="mb-2 flex items-center justify-between">
           <p className="text-sm font-semibold">Order summary</p>
           <Link href="/" className="text-sm font-semibold text-brand">Add items</Link>
@@ -179,13 +183,13 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
       </section>
 
       {/* Payment */}
-      <section className="card flex flex-col divide-y divide-ink/5 p-0">
+      <section style={{ "--d": "160ms" } as React.CSSProperties} className="section-in card flex flex-col divide-y divide-ink/5 p-0">
         <Row icon={<WalletIcon />} title={payText} sub={payAmount === "min" ? `${settings.minDownPercent}% now · balance at hand-over` : "Pay in full"}
           onClick={() => setSheet("pay")} />
         {payPath === "qr" && (
           <>
             <Row icon={<QrIcon />} title={<>Scan &amp; send <Peso value={due} /></>} sub={`To ${settings.gcashName} · tap to show the QR`} onClick={() => setSheet("qr")} />
-            <label className="flex cursor-pointer items-center gap-3 p-4 active:bg-ink/5">
+            <label className="row-press flex cursor-pointer items-center gap-3 p-4 active:bg-ink/5">
               <span className="text-brand"><ClipIcon /></span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold">{proofName ? "Screenshot attached" : "Attach payment screenshot"}</span>
@@ -301,7 +305,7 @@ function Row({ icon, title, sub, onClick }: { icon: React.ReactNode; title: Reac
     </>
   );
   return onClick
-    ? <button type="button" onClick={onClick} className="flex w-full items-center gap-3 p-4 active:bg-ink/5">{inner}</button>
+    ? <button type="button" onClick={onClick} className="row-press flex w-full items-center gap-3 p-4 active:bg-ink/5">{inner}</button>
     : <div className="flex items-center gap-3 p-4">{inner}</div>;
 }
 

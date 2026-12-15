@@ -47,12 +47,13 @@ Before calling a change done: `npx tsc --noEmit`, `npm run lint`, `npm test`, an
   - `lib/supabase/server.ts` → logged-in staff (cookie session). Staff RPCs use this so `require_role` sees them.
   - `lib/supabase/admin.ts` → service role, **server only**: customer orders, proof uploads, tracking, webhooks, staff accounts.
   - `lib/supabase/browser.ts` → browser (Realtime, idle logout).
-- **New SQL** goes in a new numbered migration (`0005_…`). Grant execute explicitly (revoke from public, anon, authenticated first). Use `extensions.gen_random_bytes`, not bare `gen_random_bytes`.
+- **New SQL** goes in a new numbered migration (next free: `0006_…`; `0005_customers.sql` took the slot the plan gave Task 11, so admin is `0006` and reports `0007`). Grant execute explicitly (revoke from public, anon, authenticated first). Use `extensions.gen_random_bytes`, not bare `gen_random_bytes`.
 - **Money** is integer centavos everywhere (`lib/money.ts`: `formatPeso`, `pesosToCentavos`). No floats.
 - **Time** is `Asia/Manila`. Shop hours: Tue–Sat 06:30–19:00. Helpers in `lib/rules.ts` and `lib/slots.ts`.
 - **Bulk orders:** 10–30 cups, at least 2 h ahead, at least 50% down (settings `bulk_lead_hours`, `min_down_percent`). Over 30 cups is refused.
 - **Statuses (exact):** `awaiting_payment`, `awaiting_verification`, `received`, `preparing`, `ready`, `picked_up`, `out_for_delivery`, `delivered`, `cancelled`.
 - **Roles:** `admin`, `cashier`, `barista`; the admin passes every check. Sign-in is at **`/login`** and never says "staff": the account's role decides where it lands (`roleHome`). Customers are guests with no accounts. Username + 6-digit PIN; the auth email is `<username>@staff.local`. Idle logout after 5 minutes (`settings.idle_minutes`).
+- **Customer accounts** (optional; guests can still order): email sign-up or Google / Facebook / Apple via Supabase Auth (`app/login/actions.ts`, `app/auth/callback/route.ts`). Customers are authenticated users with **no** `staff_profiles` row; every staff policy and function requires a staff role, so they see none of the shop's data. Only the name is taken from a provider; mobile and address are asked once on `/account` and stored in `customer_profiles` (written only through `save_my_profile`). Signed-in orders are linked with `link_order_to_customer`; the Orders tab uses `my_orders()` plus `orders_by_tokens()` for orders saved on the phone (`lib/order-history.ts`). Social buttons appear only for providers enabled in the Supabase dashboard.
 - **Order codes** are `S7-MMDD-NNN`. Customers follow an order with an unguessable `tracking_token` at `/track/<token>`.
 - **Privacy notice** at checkout (exact text, must be ticked): "We use your name, mobile number and address only to prepare and deliver this order, in line with the Data Privacy Act of 2012."
 - **Card payment** stays "Coming soon" and disabled.
@@ -72,6 +73,7 @@ Before calling a change done: `npx tsc --noEmit`, `npm run lint`, `npm test`, an
 ## UI and design system
 
 - Phone-first, big tap targets (`min-h-12`), counter ordering in 3 taps.
+- Checkout is a **white** screen: wrap a subtree in `.theme-light` to flip the semantic tokens to the light palette.
 - The look copies the user's reference coffee-app mockup: flat dark-green screens, white pill CTAs, solid leaf-green selected pills, mustard promo card, blush/olive product tiles, floating pill bottom nav (`components/BottomNav.tsx`), full-screen product detail (`components/ProductSheet.tsx`), line icons in `components/icons.tsx`.
 - Three-layer tokens in `app/globals.css`: **primitives** (forest, sage, leaf, mustard, blush, olive, periwinkle, white — sampled from the mockup) → **semantic** Tailwind colours → **component** utilities (`btn`, `btn-primary`, `btn-accent`, `btn-ghost`, `btn-danger`, `card`, `field`, `label`). Use the semantic names in components; no raw hex.
   - `mist` page background · `card` panels · `surface` inputs/chips · `ink` text (also the cream pill) · `muted` secondary text · `brand` leaf-green action/selection · `lime` mustard highlight · `blush`, `olive` tiles · `sky` iced-category circle · `gold` faded promo type · `leaf` success · `alert` errors.

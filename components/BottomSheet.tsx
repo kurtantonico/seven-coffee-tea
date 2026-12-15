@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CloseIcon } from "./icons";
 
 /**
- * Bottom sheet: slides up (400ms drawer curve), slides back down (250ms) before it unmounts.
+ * Bottom sheet: slides up (480ms drawer curve), slides back down (300ms) before it unmounts.
  * Closes on the backdrop, the close button or Escape. `children` may be a render function
  * that receives `close`, for choices that should dismiss the sheet once picked.
  */
@@ -14,9 +14,9 @@ export function BottomSheet({ title, onClose, children, footer, label }: {
   footer?: React.ReactNode | ((close: () => void) => React.ReactNode);
 }) {
   const [closing, setClosing] = useState(false);
-  // Slide down (250ms), then unmount. Only the first close schedules the unmount.
+  // Slide down (300ms), then unmount. Only the first close schedules the unmount.
   const close = useCallback(() => {
-    setClosing((was) => { if (!was) setTimeout(onClose, 280); return true; });
+    setClosing((was) => { if (!was) setTimeout(onClose, 320); return true; });
   }, [onClose]);
 
   useEffect(() => {

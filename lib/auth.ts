@@ -15,7 +15,8 @@ export async function requireStaff(allowed: Role[]): Promise<StaffSession> {
   if (!user) redirect("/login");
   const { data: profile } = await supabase
     .from("staff_profiles").select("username, display_name, role, active").eq("id", user.id).maybeSingle();
-  if (!profile || !profile.active) redirect("/login?error=inactive");
+  if (!profile) redirect("/"); // a customer account: staff screens are not for them
+  if (!profile.active) redirect("/login?error=inactive");
   const role = profile.role as Role;
   if (role !== "admin" && !allowed.includes(role)) redirect(roleHome(role));
   return { userId: user.id, username: profile.username, displayName: profile.display_name, role };

@@ -25,6 +25,22 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
+/* Light scope (checkout): the same semantic tokens resolve to a white theme, because the
+   utilities read the primitives directly (`@theme inline`). Leaf is darkened for contrast. */
+.theme-light {
+  --forest-950: #ffffff;
+  --forest-900: #fafbf9;
+  --forest-800: #f3f5f1;
+  --forest-700: #e7ebe4;
+  --forest-600: #d3dacd;
+  --cream-50: #18221c;
+  --sage-300: #5d6b61;
+  --leaf-400: #3b9431;
+  color: var(--cream-50);
+  color-scheme: light;
+}
+.theme-light .card { box-shadow: 0 0 0 1px rgb(24 34 28 / 0.06), 0 1px 2px rgb(24 34 28 / 0.04); }
+
 /* ---------- Layer 2: semantic tokens (what each colour is for) ---------- */
 @theme inline {
   --color-mist: var(--forest-950);     /* page background */
@@ -87,16 +103,16 @@ body {
 /* Row 1 — product sheet rises from below, exits the same way. */
 .sheet-backdrop {
   opacity: 1;
-  transition: opacity 250ms ease;
+  transition: opacity 300ms ease;
   @starting-style { opacity: 0; }
 }
-.sheet-backdrop[data-closing] { opacity: 0; transition-duration: 200ms; }
+.sheet-backdrop[data-closing] { opacity: 0; transition-duration: 260ms; }
 .sheet-panel {
   transform: translateY(0);
-  transition: transform 400ms var(--ease-drawer);
+  transition: transform 480ms var(--ease-drawer);
   @starting-style { transform: translateY(100%); }
 }
-.sheet-backdrop[data-closing] .sheet-panel { transform: translateY(100%); transition-duration: 250ms; }
+.sheet-backdrop[data-closing] .sheet-panel { transform: translateY(100%); transition-duration: 300ms; }
 
 /* "View basket" bar slides up from below the first time the cart has something in it. */
 .basket-bar {
@@ -107,8 +123,18 @@ body {
 }
 
 /* Pickup/Delivery switch: the thumb glides between the two halves (on-screen movement). */
-.seg-thumb { transform: translateX(0); transition: transform 250ms var(--ease-in-out); }
+.seg-thumb { transform: translateX(0); transition: transform 320ms var(--ease-in-out); }
 .seg-thumb[data-right] { transform: translateX(100%); }
+
+/* Checkout: sections ease in on arrival, swapped content cross-fades, rows fade their press tint. */
+.section-in { animation: rise 420ms var(--ease-out) var(--d, 0ms) both; }
+.swap-in { animation: swap 320ms var(--ease-out) both; }
+@keyframes swap { from { opacity: 0; transform: translateY(6px); } }
+.row-press { transition: background-color 180ms ease; }
+
+/* Ongoing order: a soft live pulse beside it. */
+.live-dot { animation: live 1.6s var(--ease-out) infinite; }
+@keyframes live { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.4); opacity: 0; } }
 
 /* Radio / checkbox marks fill in quickly when picked (feedback, tens per session). */
 .option-mark { transition: background-color 150ms ease, border-color 150ms ease; }
@@ -149,6 +175,8 @@ body {
   .promo-in { animation-name: fade; animation-duration: 400ms; }
   .basket-bar { transform: none; transition: opacity 200ms ease; }
   .seg-thumb { transition: none; }
+  .section-in, .swap-in { animation-name: fade; }
+  .live-dot { animation: none; opacity: 0; }
   .sheet-panel, .sheet-backdrop[data-closing] .sheet-panel { transform: none; transition: none; }
   .toast, .toast[data-closing] { transform: none; }
   .step-dot, .step-dot[data-on] { transform: none; }

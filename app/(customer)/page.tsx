@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { getCustomer } from "@/lib/customer";
 import { getMenu } from "@/lib/menu";
 import { isWithinShopHours } from "@/lib/rules";
 import { MenuClient } from "./MenuClient";
@@ -13,6 +14,7 @@ function greeting(now: Date): string {
 export default async function MenuPage() {
   await connection(); // menu, prices and open/closed state are per request
   const now = new Date();
-  const menu = await getMenu();
-  return <MenuClient menu={menu} open={isWithinShopHours(now)} greeting={greeting(now)} />;
+  const [menu, me] = await Promise.all([getMenu(), getCustomer()]);
+  const first = me?.fullName.split(" ")[0];
+  return <MenuClient menu={menu} open={isWithinShopHours(now)} greeting={first ? `${greeting(now)}, ${first}` : greeting(now)} />;
 }
