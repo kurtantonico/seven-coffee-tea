@@ -6,7 +6,7 @@ import type { Fulfilment, OrderStatus } from "./types";
 export type TrackedOrder = {
   orderId: string; code: string; status: OrderStatus; fulfilment: Fulfilment; pickupAt: string | null;
   total: number; amountPaid: number; balance: number; minDown: number; rejectReason: string | null;
-  cancelReason: string | null; createdAt: string;
+  cancelReason: string | null; createdAt: string; payOnline: boolean;
   items: { name: string; size: string; qty: number; lineTotal: number; addons: string[] }[];
 };
 
@@ -16,7 +16,7 @@ export async function getTrackedOrder(token: string, sync = true): Promise<Track
   // Order and settings load in parallel (they used to run one after the other).
   const [{ data: o }, { data: s }] = await Promise.all([
     db.from("orders")
-        .select("id, code, status, fulfilment, pickup_at, total, amount_paid, cancel_reason, created_at, order_items(product_name, size_name, qty, line_total, created_at, order_item_addons(name)), payments(status, reject_reason, created_at)")
+        .select("id, code, status, fulfilment, pickup_at, total, amount_paid, cancel_reason, created_at, order_items(product_name, size_name, qty, line_total, created_at, order_item_addons(name)), payments(status, path, reject_reason, created_at)")
         .eq("tracking_token", token).maybeSingle(),
     db.from("settings").select("min_down_percent").eq("id", 1).single(),
   ]);
@@ -32,6 +32,7 @@ export async function getTrackedOrder(token: string, sync = true): Promise<Track
     minDown: Math.max(0, Math.ceil((o.total * (s?.min_down_percent ?? 50)) / 100) - o.amount_paid),
     rejectReason: o.status === "awaiting_payment" && latest?.status === "rejected" ? latest.reject_reason : null,
     cancelReason: o.cancel_reason, createdAt: o.created_at,
+    payOnline: o.status === "awaiting_payment" && latest?.path === "gateway",
     items: [...o.order_items].sort((a, b) => a.created_at.localeCompare(b.created_at)).map((i) => ({
       name: i.product_name, size: i.size_name, qty: i.qty, lineTotal: i.line_total,
       addons: i.order_item_addons.map((a: { name: string }) => a.name),

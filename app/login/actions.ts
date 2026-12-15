@@ -2,13 +2,13 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { siteUrl as site } from "@/lib/site";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { resolveSignIn, roleHome, safeNext } from "@/lib/staff";
 import type { Role } from "@/lib/types";
 
 export type LoginState = { error?: string; notice?: string };
 
-const site = () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 /** One form for everyone. The account's role decides where it lands; customers go back to `next`. */
 export async function signIn(_prev: LoginState, form: FormData): Promise<LoginState> {
@@ -41,7 +41,7 @@ export async function signUp(_prev: LoginState, form: FormData): Promise<LoginSt
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email, password: parsed.data.password,
-    options: { data: { full_name: parsed.data.name }, emailRedirectTo: `${site()}/auth/callback?next=/account` },
+    options: { data: { full_name: parsed.data.name }, emailRedirectTo: `${await site()}/auth/callback?next=/account` },
   });
   if (error) return { error: error.code === "user_already_exists" ? "That email already has an account. Sign in instead." : error.message };
   if (!data.session) return { notice: "Check your email to confirm your account, then sign in." };
@@ -59,7 +59,7 @@ export async function signInWithProvider(form: FormData) {
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: provider as (typeof PROVIDERS)[number],
-    options: { redirectTo: `${site()}/auth/callback?next=${encodeURIComponent(next)}` },
+    options: { redirectTo: `${await site()}/auth/callback?next=${encodeURIComponent(next)}` },
   });
   if (error || !data.url) redirect(`/login?error=provider&p=${provider}`);
   redirect(data.url);

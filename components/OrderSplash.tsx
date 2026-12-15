@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { haptic } from "@/lib/haptics";
 
 /**
  * Celebration after Place order: an orange wash grows out of the button that was pressed,
@@ -19,6 +20,7 @@ export function OrderSplash({ code, origin, message, onDone }: {
     if (!el) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const finish = () => { if (!done.current) { done.current = true; onDone(); } };
+    haptic("success");
     const x = origin?.x ?? innerWidth / 2, y = origin?.y ?? innerHeight * 0.85;
     if (reduce) {
       el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, fill: "both" });

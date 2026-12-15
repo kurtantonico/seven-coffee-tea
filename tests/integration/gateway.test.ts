@@ -45,7 +45,7 @@ describe("gateway payments", () => {
 
   it.runIf(gatewayEnabled())("PayMongo test API returns a GCash checkout page", async () => {
     const o = await place();
-    const c = await createCheckout({ id: o.order_id, code: o.code, amount: o.total, token: o.tracking_token });
+    const c = await createCheckout({ id: o.order_id, code: o.code, amount: o.total, token: o.tracking_token }, "https://example.test");
     expect(c.checkoutId).toMatch(/^cs_/);
     expect(c.url).toMatch(/^https:\/\/checkout\.paymongo\.com\//);
   });

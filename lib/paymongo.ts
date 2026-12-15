@@ -11,9 +11,8 @@ function authHeader() {
   return "Basic " + Buffer.from(`${process.env.PAYMONGO_SECRET_KEY}:`).toString("base64");
 }
 
-export async function createCheckout(order: { id: string; code: string; amount: number; token: string }) {
+export async function createCheckout(order: { id: string; code: string; amount: number; token: string }, site: string) {
   if (!gatewayEnabled()) throw new Error("Online GCash payment is not available right now.");
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const res = await fetch(`${API}/checkout_sessions`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: authHeader() },

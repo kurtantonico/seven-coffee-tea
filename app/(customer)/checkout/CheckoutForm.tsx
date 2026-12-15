@@ -11,6 +11,7 @@ import {
 } from "@/components/icons";
 import { Peso } from "@/components/Peso";
 import { cartTotals, useCart } from "@/lib/cart";
+import { haptic } from "@/lib/haptics";
 import { rememberOrder } from "@/lib/order-history";
 import type { Menu } from "@/lib/menu-types";
 import { validateProofFile } from "@/lib/proof";
@@ -70,6 +71,7 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
 
   const { clear, setQty } = cart;
   useEffect(() => {
+    if (state.error && !state.trackingToken) haptic("error");
     if (!state.trackingToken) return;
     rememberOrder(state.trackingToken);
     clear();
@@ -236,7 +238,7 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
             <Peso value={due} className="text-lg font-bold" />
           </div>
           <button className="btn-accent min-h-12 flex-1"
-            onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 }); }}
+            onClick={(e) => { haptic("tap"); const r = e.currentTarget.getBoundingClientRect(); setOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 }); }}
             disabled={pending || lines.length === 0 || (payPath === "qr" && !!fileError)}>
             {pending ? "Placing order…" : "Place order"}
           </button>

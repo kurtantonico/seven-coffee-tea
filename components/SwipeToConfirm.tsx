@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { haptic } from "@/lib/haptics";
 import { ChevronRightIcon } from "./icons";
 
 /**
@@ -11,7 +12,7 @@ import { ChevronRightIcon } from "./icons";
 export function SwipeToConfirm({ label, onConfirm, disabled }: { label: string; onConfirm: () => void; disabled?: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const knob = useRef<HTMLButtonElement>(null);
-  const drag = useRef<{ x0: number; t0: number; x: number; moved: boolean; id: number } | null>(null);
+  const drag = useRef<{ x0: number; t0: number; x: number; moved: boolean; id: number; armed?: boolean } | null>(null);
   const [done, setDone] = useState(false);
 
   const max = () => (track.current && knob.current ? track.current.clientWidth - knob.current.offsetWidth - 12 : 0);
@@ -26,6 +27,7 @@ export function SwipeToConfirm({ label, onConfirm, disabled }: { label: string; 
   const confirm = () => {
     if (done || disabled) return;
     setDone(true);
+    haptic("tap");
     place(max(), true);
     setTimeout(onConfirm, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 260);
   };
@@ -54,6 +56,9 @@ export function SwipeToConfirm({ label, onConfirm, disabled }: { label: string; 
           const m = max();
           d.x = raw < 0 ? raw * 0.2 : raw > m ? m + (raw - m) * 0.2 : raw;
           place(d.x, false);
+          // A light tick as the knob crosses the confirm point (and again if it comes back).
+          const armed = d.x > m * 0.7;
+          if (armed !== !!d.armed) { d.armed = armed; haptic("tick"); }
         }}
         onPointerUp={(e) => {
           const d = drag.current;

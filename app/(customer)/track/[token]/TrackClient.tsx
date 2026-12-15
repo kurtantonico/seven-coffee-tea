@@ -65,7 +65,8 @@ export function TrackClient({ token, initial, uploadFailed }: { token: string; i
         </ol>
       )}
 
-      {order.status === "awaiting_payment" && (
+      {order.status === "awaiting_payment" && order.payOnline && <PayOnline token={token} order={order} />}
+      {order.status === "awaiting_payment" && !order.payOnline && (
         <ReUpload token={token} order={order} reason={order.rejectReason ?? (uploadFailed ? "Your screenshot did not upload. Please try again." : null)}
           onDone={async () => { const r = await fetch(`/api/track/${token}`, { cache: "no-store" }); if (r.ok) setOrder(await r.json()); }} />
       )}
@@ -128,5 +129,37 @@ function ReUpload({ token, order, reason, onDone }: { token: string; order: View
       {error && <p role="alert" className="text-sm font-medium text-alert">{error}</p>}
       <button className="btn-primary" disabled={busy}>{busy ? "Uploading…" : "Upload screenshot"}</button>
     </form>
+  );
+}
+
+/** The order was left unpaid on PayMongo (e.g. "Back to merchant"): start a fresh GCash checkout. */
+function PayOnline({ token, order }: { token: string; order: View }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [amount, setAmount] = useState<"full" | "min">("full");
+  return (
+    <div className="card flex flex-col gap-3">
+      <h2 className="font-bold">Finish paying with GCash</h2>
+      <p className="text-sm text-muted">Your order is saved. Pay to send it to the barista.</p>
+      {order.minDown < order.balance && (
+        <div className="grid grid-cols-2 gap-2">
+          {(["full", "min"] as const).map((a) => (
+            <button key={a} type="button" aria-pressed={amount === a} onClick={() => setAmount(a)}
+              className={`btn flex-col gap-0 ${amount === a ? "bg-brand text-mist" : "bg-surface"}`}>
+              <span>{a === "full" ? "Full" : "Down payment"}</span>
+              <Peso value={a === "full" ? order.balance : order.minDown} className="text-sm font-normal" />
+            </button>
+          ))}
+        </div>
+      )}
+      {error && <p role="alert" className="text-sm font-medium text-alert">{error}</p>}
+      <button type="button" className="btn-primary" disabled={busy} onClick={async () => {
+        setBusy(true); setError(null);
+        const r = await fetch(`/api/track/${token}/pay`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ amount }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.redirectUrl) { window.location.assign(j.redirectUrl); return; }
+        setBusy(false); setError(j.error ?? "Could not start the GCash payment.");
+      }}>{busy ? "Opening GCash…" : "Pay with GCash"}</button>
+    </div>
   );
 }

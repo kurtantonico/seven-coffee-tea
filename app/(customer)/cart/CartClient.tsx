@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, type CSSProperties } from "react";
+import { useMemo, useRef, type CSSProperties } from "react";
 import { DrinkImage } from "@/components/DrinkImage";
 import { ArrowLeftIcon, BasketIcon, MinusIcon, PlusIcon } from "@/components/icons";
 import { Peso } from "@/components/Peso";
 import { SwipeToConfirm } from "@/components/SwipeToConfirm";
 import { cartTotals, useCart } from "@/lib/cart";
 import type { Menu } from "@/lib/menu-types";
+import { haptic } from "@/lib/haptics";
 import { repriceCart } from "@/lib/reprice";
 import { tileFor } from "@/lib/tiles";
 
@@ -31,6 +32,23 @@ export function CartClient({ menu }: { menu: Menu }) {
     cart.lines.findIndex((l) => l.sizeId === sizeId && [...l.addonIds].sort().join() === [...addonIds].sort().join());
   const stack = [...new Set(lines.map((l) => l.productId))].slice(0, 3);
 
+  // Drag the sheet down by its handle to go back home (finger-tracked, flick-aware).
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ y0: number; t0: number; dy: number; id: number; armed: boolean } | null>(null);
+  const CLOSE_AT = 120;
+  const move = (dy: number, animate: string | null) => {
+    const s = sheetRef.current;
+    if (!s) return;
+    s.style.animation = "none"; // hand the transform over from the entrance animation
+    s.style.transition = animate ?? "none";
+    s.style.transform = `translateY(${dy}px)`;
+  };
+  const dismiss = () => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    move(sheetRef.current?.offsetHeight ?? 600, reduce ? "none" : "transform 280ms cubic-bezier(0.23, 1, 0.32, 1)");
+    setTimeout(() => router.push("/"), reduce ? 0 : 220);
+  };
+
   return (
     <div className="flex min-h-[calc(100dvh-7rem)] flex-col">
       <div className="mb-6 flex items-center">
@@ -46,8 +64,36 @@ export function CartClient({ menu }: { menu: Menu }) {
           <Link href="/" className="btn-primary w-full max-w-xs">Browse the menu</Link>
         </div>
       ) : (
-        <div className="cart-sheet -mx-4 -mb-32 flex flex-1 flex-col rounded-t-[44px] bg-ink px-4 pb-36 pt-8 text-mist">
-          <span aria-hidden className="mx-auto -mt-4 mb-5 h-1 w-12 rounded-full bg-mist/25" />
+        <div ref={sheetRef} className="cart-sheet -mx-4 -mb-32 flex flex-1 flex-col rounded-t-[44px] bg-ink px-4 pb-36 pt-4 text-mist">
+          <button type="button" aria-label="Close cart and go back to the menu" onClick={() => { if (!drag.current) dismiss(); }}
+            className="-mx-4 -mt-4 mb-3 flex h-12 cursor-grab touch-none items-center justify-center active:cursor-grabbing"
+            onPointerDown={(e) => {
+              if (drag.current) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              drag.current = { y0: e.clientY, t0: performance.now(), dy: 0, id: e.pointerId, armed: false };
+            }}
+            onPointerMove={(e) => {
+              const d = drag.current;
+              if (!d || e.pointerId !== d.id) return;
+              const raw = e.clientY - d.y0;
+              d.dy = raw < 0 ? raw * 0.2 : raw; // resist upward pulls
+              move(d.dy, null);
+              const armed = d.dy > CLOSE_AT;
+              if (armed !== d.armed) { d.armed = armed; haptic("tick"); }
+            }}
+            onPointerUp={(e) => {
+              const d = drag.current;
+              if (!d || e.pointerId !== d.id) return;
+              const velocity = d.dy / Math.max(1, performance.now() - d.t0);
+              const moved = Math.abs(d.dy) > 4;
+              setTimeout(() => { drag.current = null; }, 0); // let the click handler see this was a drag
+              if (!moved) { drag.current = null; return; }
+              if (d.dy > CLOSE_AT || velocity > 0.5) dismiss();
+              else move(0, "transform 320ms cubic-bezier(0.23, 1, 0.32, 1)");
+            }}
+            onPointerCancel={() => { drag.current = null; move(0, "transform 320ms cubic-bezier(0.23, 1, 0.32, 1)"); }}>
+            <span aria-hidden className="h-1.5 w-12 rounded-full bg-mist/35" />
+          </button>
           <ul className="flex flex-col gap-4">
             {lines.map((l, n) => {
               const { tile, img, cat } = look(l.productId);
