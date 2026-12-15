@@ -45,14 +45,18 @@ export function BottomNav() {
   );
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-3 z-40 flex justify-center px-3">
-      <div className="relative w-full max-w-md">
-        <div className="nav-notch flex h-[68px] items-center rounded-[34px] bg-ink px-3 shadow-2xl shadow-black/30">
-          <div className="flex flex-1">{left.map(item)}</div>
-          <div className="w-20 shrink-0" />
-          <div className="flex flex-1">{right.map(item)}</div>
+      <div className="relative w-full max-w-md drop-shadow-[0_12px_24px_rgb(0_0_0/0.28)]">
+        {/* Two stretchy halves and a fixed notch piece, so the curve never distorts with width. */}
+        <div className="flex h-[68px]">
+          <div className="flex flex-1 items-center rounded-l-[34px] bg-ink pl-2">{left.map(item)}</div>
+          <svg aria-hidden viewBox="0 0 120 68" className="-mx-px h-[68px] w-[120px] shrink-0 text-ink" fill="currentColor">
+            {/* Concave cradle: r=37 around the button's centre (60,4), tangent shoulders into the top edge. */}
+            <path d="M0 0 H10 C20 0 25.2 20 31.6 27.7 A37 37 0 0 0 88.4 27.7 C94.8 20 100 0 110 0 H120 V68 H0 Z" />
+          </svg>
+          <div className="flex flex-1 items-center rounded-r-[34px] bg-ink pr-2">{right.map(item)}</div>
         </div>
-        <Link ref={fabRef} href="/cart" aria-label={`Basket${cups ? `, ${cups} items` : ""}`}
-          className="press absolute left-1/2 top-0 flex h-16 w-16 -translate-x-1/2 -translate-y-[38%] items-center justify-center rounded-full bg-lime text-mist shadow-lg shadow-lime/40">
+        <Link ref={fabRef} href="/cart" aria-label={`Basket${cups ? `, ${cups} items` : ""}`} aria-current={path === "/cart" ? "page" : undefined}
+          className="press absolute -top-7 left-1/2 flex h-16 w-16 -translate-x-1/2 items-center justify-center rounded-full bg-lime text-mist shadow-lg shadow-lime/40">
           <BasketIcon className="h-6 w-6" />
           {cups > 0 && (
             <span ref={badgeRef} className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-xs font-bold text-mist ring-2 ring-mist">{cups}</span>

@@ -8,7 +8,7 @@ import { submitProof } from "@/lib/proof-server";
 import { cupCount, isBulk, validateCups, validatePickupTime } from "@/lib/rules";
 import { manilaInstant } from "@/lib/slots";
 
-export type CheckoutResult = { error?: string; trackingToken?: string; redirectUrl?: string };
+export type CheckoutResult = { error?: string; trackingToken?: string; redirectUrl?: string; code?: string };
 
 const lineSchema = z.object({
   productId: z.string().uuid(), sizeId: z.string().uuid(), addonIds: z.array(z.string().uuid()).max(10),
@@ -76,7 +76,7 @@ export async function placeOnlineOrder(_prev: CheckoutResult, form: FormData): P
     },
   });
   if (error) return { error: error.message };
-  const order = data as { order_id: string; tracking_token: string; total: number; min_down: number };
+  const order = data as { order_id: string; code: string; tracking_token: string; total: number; min_down: number };
 
   // Signed-in customer: the order joins their history, and details typed here for the
   // first time are saved so the next checkout is already filled in.
@@ -93,12 +93,12 @@ export async function placeOnlineOrder(_prev: CheckoutResult, form: FormData): P
 
   if (p.payPath === "gateway") {
     const { startGatewayCheckout } = await import("@/lib/gateway-server");
-    return startGatewayCheckout(order.order_id, order.tracking_token, amount);
+    return { ...(await startGatewayCheckout(order.order_id, order.tracking_token, amount)), code: order.code };
   }
 
   const proofError = await submitProof({
     orderId: order.order_id, token: order.tracking_token, file, amount, reference: p.reference ?? "",
   });
   // The order exists either way; the tracking page lets the customer try the upload again.
-  return proofError ? { trackingToken: order.tracking_token, error: proofError } : { trackingToken: order.tracking_token };
+  return proofError ? { trackingToken: order.tracking_token, code: order.code, error: proofError } : { trackingToken: order.tracking_token, code: order.code };
 }

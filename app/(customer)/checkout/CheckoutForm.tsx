@@ -3,8 +3,9 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useActionState, useCallback, useEffect, useMemo, useState } from "react";
 import { BottomSheet } from "@/components/BottomSheet";
+import { OrderSplash } from "@/components/OrderSplash";
 import {
   ArrowLeftIcon, CardIcon, ChevronRightIcon, ClipIcon, ClockIcon, MinusIcon, PinIcon, PlusIcon, QrIcon, StoreIcon, UserIcon, WalletIcon,
 } from "@/components/icons";
@@ -49,6 +50,9 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
   const [fileError, setFileError] = useState<string | null>(null);
   const [sheet, setSheet] = useState<null | "time" | "pay" | "qr">(null);
   const [state, action, pending] = useActionState<CheckoutResult, FormData>(placeOnlineOrder, {});
+  const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
+  // Celebrate only a fully successful order; a failed screenshot upload goes straight to tracking.
+  const placed = !!state.trackingToken && !state.error;
 
   const fee = fulfilment === "delivery" ? settings.deliveryFee : 0;
   const total = subtotal + fee;
@@ -66,10 +70,20 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
 
   const { clear, setQty } = cart;
   useEffect(() => {
-    if (state.trackingToken) rememberOrder(state.trackingToken);
-    if (state.redirectUrl) { clear(); window.location.assign(state.redirectUrl); }
-    else if (state.trackingToken) { clear(); router.push(`/track/${state.trackingToken}${state.error ? "?upload=failed" : ""}`); }
+    if (!state.trackingToken) return;
+    rememberOrder(state.trackingToken);
+    clear();
+    if (state.error) router.push(`/track/${state.trackingToken}?upload=failed`); // no splash: there is a step left
   }, [state, clear, router]);
+  const afterSplash = useCallback(() => {
+    if (state.redirectUrl) window.location.assign(state.redirectUrl);
+    else if (state.trackingToken) router.push(`/track/${state.trackingToken}`);
+  }, [state, router]);
+
+  if (placed) {
+    return <OrderSplash code={state.code} origin={origin} onDone={afterSplash}
+      message={state.redirectUrl ? "Taking you to GCash to pay…" : "Taking you to your order…"} />;
+  }
 
   if (cart.lines.length === 0 && !state.trackingToken) {
     return (
@@ -221,7 +235,9 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
             <p className="text-xs text-muted">{payAmount === "min" ? "Pay now" : "Total"}</p>
             <Peso value={due} className="text-lg font-bold" />
           </div>
-          <button className="btn-accent min-h-12 flex-1" disabled={pending || lines.length === 0 || (payPath === "qr" && !!fileError)}>
+          <button className="btn-accent min-h-12 flex-1"
+            onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 }); }}
+            disabled={pending || lines.length === 0 || (payPath === "qr" && !!fileError)}>
             {pending ? "Placing order…" : "Place order"}
           </button>
         </div>
