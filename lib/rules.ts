@@ -50,9 +50,9 @@ export function minDownPayment(total: number, percent = 50): number {
 
 export function validatePickupTime(pickup: Date, now: Date, bulk: boolean, leadHours = 2): string | null {
   if (pickup.getTime() < now.getTime()) return "Pickup time is in the past.";
-  if (!isWithinShopHours(pickup)) return "Please choose a time within shop hours (Tue–Sat, 6:30 AM–7:00 PM).";
   if (bulk && pickup.getTime() - now.getTime() < leadHours * 3600_000) {
     return `Bulk orders must be scheduled at least ${leadHours} hours ahead.`;
   }
+  if (!isWithinShopHours(pickup)) return "Please choose a time within shop hours (Tue–Sat, 6:30 AM–7:00 PM).";
   return null;
 }

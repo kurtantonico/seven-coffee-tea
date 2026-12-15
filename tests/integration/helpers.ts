@@ -2,6 +2,7 @@ import { config } from "dotenv";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import postgres from "postgres";
 import type { Role } from "@/lib/types";
+import { isWithinShopHours, manilaDay } from "@/lib/rules";
 
 config({ path: ".env.local", quiet: true });
 
@@ -54,6 +55,10 @@ export async function cleanupTestOrders() {
     const ids = (await tx`select id from public.orders where customer_name like 'TEST %'`).map((r) => r.id);
     if (ids.length === 0) return;
     await tx`delete from public.audit_log where row_id in ${tx(ids)} or (table_name in ('payments','stock_movements','order_items') and (new->>'order_id')::uuid in ${tx(ids)})`;
+    await tx`update public.supplies s set qty = s.qty - m.total
+             from (select supply_id, sum(delta) total from public.stock_movements
+                   where order_id in ${tx(ids)} group by supply_id) m
+             where s.id = m.supply_id`;
     await tx`delete from public.stock_movements where order_id in ${tx(ids)}`;
     await tx`delete from public.payments where order_id in ${tx(ids)}`;
     await tx`delete from public.order_item_addons where order_item_id in (select id from public.order_items where order_id in ${tx(ids)})`;
@@ -65,4 +70,14 @@ export async function cleanupTestOrders() {
 export async function closeDb() {
   await _sql?.end();
   _sql = null;
+}
+
+/** A pickup time inside shop hours at least a day ahead: 10:00 Manila on the next open day. */
+export function nextOpenSlot(): string {
+  for (let k = 1; k <= 7; k++) {
+    const day = manilaDay(new Date(Date.now() + k * 86400_000));
+    const slot = new Date(`${day}T10:00:00+08:00`);
+    if (isWithinShopHours(slot)) return slot.toISOString();
+  }
+  throw new Error("no open day found");
 }
