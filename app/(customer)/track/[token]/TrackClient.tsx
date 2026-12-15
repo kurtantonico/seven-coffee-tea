@@ -104,10 +104,10 @@ function ReUpload({ token, order, reason, onDone }: { token: string; order: View
       <input type="hidden" name="amount" value={amount} />
       {order.minDown < order.balance && (
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" aria-pressed={amount === "full"} onClick={() => setAmount("full")} className={`btn flex-col gap-0 border ${amount === "full" ? "border-brand bg-brand/20" : "border-ink/15 bg-surface"}`}>
+          <button type="button" aria-pressed={amount === "full"} onClick={() => setAmount("full")} className={`btn flex-col gap-0 ${amount === "full" ? "bg-brand text-mist" : "bg-surface"}`}>
             <span>Full</span><Peso value={order.balance} className="text-sm font-normal" />
           </button>
-          <button type="button" aria-pressed={amount === "min"} onClick={() => setAmount("min")} className={`btn flex-col gap-0 border ${amount === "min" ? "border-brand bg-brand/20" : "border-ink/15 bg-surface"}`}>
+          <button type="button" aria-pressed={amount === "min"} onClick={() => setAmount("min")} className={`btn flex-col gap-0 ${amount === "min" ? "bg-brand text-mist" : "bg-surface"}`}>
             <span>Down payment</span><Peso value={order.minDown} className="text-sm font-normal" />
           </button>
         </div>

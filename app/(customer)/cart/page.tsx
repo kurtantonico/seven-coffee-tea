@@ -47,7 +47,7 @@ export default function CartPage() {
         ))}
       </ul>
       {isBulk(cups) && !cupError && (
-        <p className="rounded-xl bg-brand/20 p-3 text-sm">
+        <p className="rounded-2xl bg-lime p-3 text-sm text-mist">
           Bulk orders (10–30 cups) must be scheduled at least 2 hours ahead and need at least a 50% down payment.
         </p>
       )}

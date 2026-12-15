@@ -2,18 +2,21 @@
 
 /* ---------- Layer 1: primitives (raw values from the reference palette) ---------- */
 :root {
-  --forest-950: #121c16;
-  --forest-900: #18251d;
-  --forest-800: #203127;
-  --forest-700: #2b4033;
-  --forest-600: #3a5444;
-  --sage-300: #a9bba9;
-  --leaf-400: #7dc86b;
-  --leaf-500: #5fb350;
-  --mustard-400: #f6c445;
-  --blush-300: #f0b3ad;
-  --olive-200: #cfd88f;
-  --cream-50: #f7f5ee;
+  /* Sampled from the reference mockup. */
+  --forest-950: #18221c;   /* phone frame / page */
+  --forest-900: #1d2a22;
+  --forest-800: #243329;   /* search bar, info tiles, chips */
+  --forest-700: #2d3f33;   /* raised controls */
+  --forest-600: #3b5142;
+  --sage-300: #a9b8a6;     /* secondary text */
+  --leaf-400: #7ec46a;     /* green pills: AI Mode, Small, Home icon, price */
+  --leaf-500: #6cb25a;
+  --mustard-400: #fcc54a;  /* hero + promo card */
+  --mustard-600: #a8862a;  /* "your Coffee" olive-gold headline */
+  --blush-300: #f2b0aa;    /* product tile */
+  --olive-200: #cfd78f;    /* product tile */
+  --periwinkle-300: #9fb2ee; /* iced category icon */
+  --cream-50: #ffffff;     /* white pill CTAs and headings */
   --red-400: #ff6b5e;
 }
 
@@ -28,28 +31,27 @@
   --color-lime: var(--mustard-400);    /* highlight: cart, bulk, promos */
   --color-blush: var(--blush-300);
   --color-olive: var(--olive-200);
+  --color-sky: var(--periwinkle-300);
+  --color-gold: var(--mustard-600);
   --color-leaf: var(--leaf-500);       /* success / progress */
   --color-alert: var(--red-400);
   --font-sans: var(--font-dm-sans);
-  --font-display: var(--font-oswald);
+  --font-display: var(--font-anton);
 }
 
 body {
   color: var(--color-ink);
   font-family: var(--font-dm-sans), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
-  background:
-    radial-gradient(900px 500px at 100% 0%, rgba(125, 200, 107, 0.10) 0%, transparent 60%),
-    radial-gradient(700px 400px at 0% 100%, rgba(246, 196, 69, 0.06) 0%, transparent 55%),
-    var(--forest-950);
-  background-attachment: fixed;
+  background: var(--forest-950);
 }
 
 /* Condensed bold display headings, as in the reference. */
 h1, h2, .display {
-  font-family: var(--font-oswald), sans-serif;
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  font-family: var(--font-anton), sans-serif;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.05;
 }
 
 /* ---------- Layer 3: component tokens ---------- */
@@ -57,10 +59,10 @@ h1, h2, .display {
 @utility btn {
   @apply inline-flex min-h-12 items-center justify-center rounded-full px-5 text-base font-semibold transition active:scale-[0.98] disabled:opacity-40;
 }
-@utility btn-primary { @apply btn bg-ink text-mist shadow-lg shadow-black/30; }
+@utility btn-primary { @apply btn min-h-14 bg-ink text-lg font-medium text-mist; }
 @utility btn-accent { @apply btn bg-brand text-mist; }
-@utility btn-ghost { @apply btn border border-ink/15 bg-surface text-ink; }
+@utility btn-ghost { @apply btn bg-card text-ink; }
 @utility btn-danger { @apply btn bg-alert text-mist; }
-@utility card { @apply rounded-[28px] bg-card p-4 ring-1 ring-ink/5; }
-@utility field { @apply min-h-12 w-full rounded-2xl border border-ink/10 bg-surface px-4 text-base text-ink outline-none placeholder:text-muted/60 focus:border-brand focus:ring-4 focus:ring-brand/20; }
+@utility card { @apply rounded-[28px] bg-card p-4; }
+@utility field { @apply min-h-12 w-full rounded-2xl bg-card px-4 text-base text-ink outline-none placeholder:text-muted/60 focus:border-brand focus:ring-4 focus:ring-brand/20; }
 @utility label { @apply mb-1 block text-sm font-medium text-muted; }

@@ -5,18 +5,14 @@ import { MenuClient } from "./MenuClient";
 
 export const metadata = { title: "Menu · Seven Coffee & Tea" };
 
+function greeting(now: Date): string {
+  const h = Number(new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", hour: "numeric", hourCycle: "h23" }).format(now));
+  return h < 12 ? "Good Morning" : h < 18 ? "Good Afternoon" : "Good Evening";
+}
+
 export default async function MenuPage() {
   await connection(); // menu, prices and open/closed state are per request
+  const now = new Date();
   const menu = await getMenu();
-  const open = isWithinShopHours(new Date());
-  return (
-    <>
-      {!open && (
-        <p className="mb-4 rounded-xl bg-brand/25 p-3 text-sm font-medium">
-          We&apos;re closed right now — you can schedule for our next opening.
-        </p>
-      )}
-      <MenuClient menu={menu} />
-    </>
-  );
+  return <MenuClient menu={menu} open={isWithinShopHours(now)} greeting={greeting(now)} />;
 }

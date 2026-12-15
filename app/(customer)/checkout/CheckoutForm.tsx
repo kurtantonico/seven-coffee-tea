@@ -41,6 +41,7 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
 
   const { clear } = cart;
   useEffect(() => {
+    if (state.trackingToken) { try { localStorage.setItem("s7-last-order", state.trackingToken); } catch {} }
     if (state.redirectUrl) { clear(); window.location.assign(state.redirectUrl); }
     else if (state.trackingToken) { clear(); router.push(`/track/${state.trackingToken}${state.error ? "?upload=failed" : ""}`); }
   }, [state, clear, router]);
@@ -70,7 +71,7 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
         <div className="grid grid-cols-2 gap-2">
           {(["pickup", "delivery"] as const).map((f) => (
             <button type="button" key={f} aria-pressed={fulfilment === f} onClick={() => setFulfilment(f)}
-              className={`btn border ${fulfilment === f ? "border-brand bg-brand/20" : "border-ink/15 bg-surface"}`}>
+              className={`btn ${fulfilment === f ? "bg-brand text-mist" : "bg-surface"}`}>
               {f === "pickup" ? "Pick up" : "Delivery"}
             </button>
           ))}
@@ -86,14 +87,14 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
 
       <section className="card flex flex-col gap-3">
         <h2 className="font-bold">When?</h2>
-        {!open && <p className="rounded-lg bg-brand/20 p-3 text-sm">We&apos;re closed right now — you can schedule for our next opening.</p>}
-        {bulk && <p className="rounded-lg bg-brand/20 p-3 text-sm">Bulk order ({cups} cups): schedule at least {settings.bulkLeadHours} hours ahead. At least {settings.minDownPercent}% down payment.</p>}
+        {!open && <p className="rounded-2xl bg-lime p-3 text-sm text-mist">We&apos;re closed right now — you can schedule for our next opening.</p>}
+        {bulk && <p className="rounded-2xl bg-lime p-3 text-sm text-mist">Bulk order ({cups} cups): schedule at least {settings.bulkLeadHours} hours ahead. At least {settings.minDownPercent}% down payment.</p>}
         <input type="hidden" name="when" value={effectiveWhen} />
         <div className="grid grid-cols-2 gap-2">
           <button type="button" disabled={!asapAllowed} aria-pressed={effectiveWhen === "asap"} onClick={() => setWhen("asap")}
-            className={`btn border ${effectiveWhen === "asap" ? "border-brand bg-brand/20" : "border-ink/15 bg-surface"}`}>As soon as possible</button>
+            className={`btn ${effectiveWhen === "asap" ? "bg-brand text-mist" : "bg-surface"}`}>As soon as possible</button>
           <button type="button" aria-pressed={effectiveWhen === "later"} onClick={() => setWhen("later")}
-            className={`btn border ${effectiveWhen === "later" ? "border-brand bg-brand/20" : "border-ink/15 bg-surface"}`}>Schedule</button>
+            className={`btn ${effectiveWhen === "later" ? "bg-brand text-mist" : "bg-surface"}`}>Schedule</button>
         </div>
         {effectiveWhen === "later" && (
           <div className="grid grid-cols-2 gap-2">
@@ -128,11 +129,11 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
         <div className="flex flex-col gap-2">
           {gatewayEnabled && (
             <button type="button" aria-pressed={payPath === "gateway"} onClick={() => setPayPath("gateway")}
-              className={`btn justify-start border ${payPath === "gateway" ? "border-brand bg-brand/20" : "border-ink/15 bg-surface"}`}>GCash (pay online)</button>
+              className={`btn justify-start ${payPath === "gateway" ? "bg-brand text-mist" : "bg-surface"}`}>GCash (pay online)</button>
           )}
           <button type="button" aria-pressed={payPath === "qr"} onClick={() => setPayPath("qr")}
-            className={`btn justify-start border ${payPath === "qr" ? "border-brand bg-brand/20" : "border-ink/15 bg-surface"}`}>GCash QR (scan &amp; upload screenshot)</button>
-          <button type="button" disabled className="btn justify-between border border-ink/15 bg-surface">
+            className={`btn justify-start ${payPath === "qr" ? "bg-brand text-mist" : "bg-surface"}`}>GCash QR (scan &amp; upload screenshot)</button>
+          <button type="button" disabled className="btn justify-between bg-surface">
             <span>Card</span><span className="text-sm font-normal">Coming soon</span>
           </button>
         </div>
@@ -140,11 +141,11 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
         <input type="hidden" name="payAmount" value={payAmount} />
         <div className="grid grid-cols-2 gap-2">
           <button type="button" aria-pressed={payAmount === "full"} onClick={() => setPayAmount("full")}
-            className={`btn flex-col gap-0 border ${payAmount === "full" ? "border-brand bg-brand/20" : "border-ink/15 bg-surface"}`}>
+            className={`btn flex-col gap-0 ${payAmount === "full" ? "bg-brand text-mist" : "bg-surface"}`}>
             <span>Pay in full</span><Peso value={total} className="text-sm font-normal" />
           </button>
           <button type="button" aria-pressed={payAmount === "min"} onClick={() => setPayAmount("min")}
-            className={`btn flex-col gap-0 border ${payAmount === "min" ? "border-brand bg-brand/20" : "border-ink/15 bg-surface"}`}>
+            className={`btn flex-col gap-0 ${payAmount === "min" ? "bg-brand text-mist" : "bg-surface"}`}>
             <span>{settings.minDownPercent}% now</span><Peso value={minDownPayment(total, settings.minDownPercent)} className="text-sm font-normal" />
           </button>
         </div>

@@ -1,13 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import type { MenuAddon, MenuProduct } from "@/lib/menu-types";
+import { useEffect, useState } from "react";
 import type { CartItem } from "@/lib/cart";
+import type { MenuAddon, MenuProduct } from "@/lib/menu-types";
+import { DrinkImage } from "./DrinkImage";
+import { ArrowLeftIcon, MinusIcon, PlusIcon, SparkleIcon } from "./icons";
 import { Peso } from "./Peso";
 
-/** Bottom sheet to choose size, add-ons and quantity. Defaults are preselected, so "Add" is one tap. */
-export function ProductSheet({ product, addons, onAdd, onClose }: {
-  product: MenuProduct; addons: MenuAddon[]; onAdd: (item: CartItem) => void; onClose: () => void;
+/**
+ * Full-screen product detail after the reference: a coloured top half with the drink's
+ * name repeated huge and faded behind the cup, then a dark panel with size pills, add-ons,
+ * quantity and a white "Add to Basket". The default size is preselected, so it is one tap.
+ */
+export function ProductSheet({ product, addons, tile = "bg-brand", category, onAdd, onClose }: {
+  product: MenuProduct; addons: MenuAddon[]; tile?: string; category?: string;
+  onAdd: (item: CartItem) => void; onClose: () => void;
 }) {
   const [sizeId, setSizeId] = useState((product.sizes.find((s) => s.isDefault) ?? product.sizes[0]).id);
   const [addonIds, setAddonIds] = useState<string[]>([]);
@@ -15,66 +22,107 @@ export function ProductSheet({ product, addons, onAdd, onClose }: {
   const size = product.sizes.find((s) => s.id === sizeId)!;
   const chosen = addons.filter((a) => addonIds.includes(a.id));
   const unitPrice = size.price + chosen.reduce((s, a) => s + a.price, 0);
+  const word = product.name.split(" ")[0];
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center" onClick={onClose}>
-      <div role="dialog" aria-label={product.name} onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-card p-5 sm:rounded-3xl">
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <div>
-            <h2 className="text-3xl uppercase">{product.name}</h2>
-            <p className="text-sm text-muted">{product.description}</p>
+    <div role="dialog" aria-modal="true" aria-label={product.name} className="fixed inset-0 z-50 flex justify-center bg-black/60">
+      <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-mist">
+        {/* Coloured hero */}
+        <div className={`relative shrink-0 overflow-hidden ${tile}`}>
+          <div aria-hidden className="display pointer-events-none absolute inset-0 select-none overflow-hidden text-[150px] leading-[0.85] text-mist/10">
+            <div className="-ml-4">{word}</div><div className="-ml-10">{word}</div>
           </div>
-          <button onClick={onClose} className="btn-ghost min-h-10 px-3" aria-label="Close">✕</button>
+          <button onClick={onClose} aria-label="Back to menu"
+            className="absolute left-4 top-4 z-10 flex h-14 w-14 items-center justify-center rounded-full bg-mist text-ink">
+            <ArrowLeftIcon className="h-6 w-6" />
+          </button>
+          <DrinkImage src={product.imageUrl} name={product.name} category={category} className="relative mx-auto h-72 w-auto pt-10 pb-4" />
         </div>
 
-        {product.sizes.length > 1 && (
-          <fieldset className="mb-4">
-            <legend className="label">Size</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {product.sizes.map((s) => (
-                <button key={s.id} type="button" onClick={() => setSizeId(s.id)} aria-pressed={s.id === sizeId}
-                  className={`btn flex-col gap-0 border ${s.id === sizeId ? "border-brand bg-brand/20" : "border-ink/15 bg-surface"}`}>
-                  <span>{s.name}</span><Peso value={s.price} className="text-sm font-normal" />
-                </button>
-              ))}
+        {/* Dark panel */}
+        <div className="flex flex-1 flex-col gap-5 p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="mb-2 flex items-center gap-2 text-sm font-medium">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-mist"><SparkleIcon /></span>
+                {category ? `Seven's ${category.toLowerCase()}` : "Seven's pick"}
+              </p>
+              <h2 className="text-[40px]">{product.name}</h2>
             </div>
-          </fieldset>
-        )}
+            <div className="text-right">
+              <Peso value={unitPrice * qty} className="display text-3xl text-brand" />
+              {qty > 1 && <p className="text-sm text-muted"><Peso value={unitPrice} /> each</p>}
+            </div>
+          </div>
 
-        {addons.length > 0 && (
-          <fieldset className="mb-4">
-            <legend className="label">Add-ons</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {addons.map((a) => {
-                const on = addonIds.includes(a.id);
-                return (
-                  <button key={a.id} type="button" aria-pressed={on}
-                    onClick={() => setAddonIds(on ? addonIds.filter((x) => x !== a.id) : [...addonIds, a.id])}
-                    className={`btn justify-between border text-sm ${on ? "border-brand bg-brand/20" : "border-ink/15 bg-surface"}`}>
-                    <span>{a.name}</span><span className="font-normal">+<Peso value={a.price} /></span>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-3xl bg-card p-4">
+              <p className="text-xl font-semibold">{size.name}</p>
+              <p className="text-sm text-muted">{product.sizes.length > 1 ? `${product.sizes.length} sizes available` : "One size"}</p>
+            </div>
+            <div className="rounded-3xl bg-card p-4">
+              <p className="text-xl font-semibold">{chosen.length ? `+${chosen.length} add-on${chosen.length > 1 ? "s" : ""}` : "Classic"}</p>
+              <p className="truncate text-sm text-muted">{chosen.length ? chosen.map((a) => a.name).join(" · ") : "No add-ons"}</p>
+            </div>
+          </div>
+
+          {product.sizes.length > 1 && (
+            <fieldset>
+              <legend className="sr-only">Size</legend>
+              <div className="flex gap-2">
+                {product.sizes.map((s) => (
+                  <button key={s.id} type="button" onClick={() => setSizeId(s.id)} aria-pressed={s.id === sizeId}
+                    className={`h-14 flex-1 rounded-full text-base font-semibold transition ${s.id === sizeId ? "bg-brand text-mist" : "bg-card text-ink"}`}>
+                    {s.name}
                   </button>
-                );
-              })}
-            </div>
-          </fieldset>
-        )}
+                ))}
+              </div>
+            </fieldset>
+          )}
 
-        <div className="mb-5 flex items-center justify-between">
-          <span className="label mb-0">Quantity</span>
-          <div className="flex items-center gap-3">
-            <button type="button" className="btn-ghost w-12" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="One less">−</button>
-            <span className="w-8 text-center text-xl font-bold tabular-nums" aria-live="polite">{qty}</span>
-            <button type="button" className="btn-ghost w-12" onClick={() => setQty(Math.min(30, qty + 1))} aria-label="One more">+</button>
+          {addons.length > 0 && (
+            <fieldset>
+              <legend className="label">Add-ons</legend>
+              <div className="flex flex-wrap gap-2">
+                {addons.map((a) => {
+                  const on = addonIds.includes(a.id);
+                  return (
+                    <button key={a.id} type="button" aria-pressed={on}
+                      onClick={() => setAddonIds(on ? addonIds.filter((x) => x !== a.id) : [...addonIds, a.id])}
+                      className={`h-11 rounded-full px-4 text-sm font-medium transition ${on ? "bg-brand text-mist" : "bg-card text-ink"}`}>
+                      {a.name} <span className={on ? "text-mist/70" : "text-muted"}>+<Peso value={a.price} /></span>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+
+          <p className="text-[15px] leading-relaxed text-ink/90">{product.description}</p>
+
+          <div className="mt-auto flex items-center gap-3">
+            <div className="flex h-14 items-center gap-1 rounded-full bg-card px-1">
+              <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="One less"
+                className="flex h-12 w-12 items-center justify-center rounded-full"><MinusIcon /></button>
+              <span className="w-6 text-center text-lg font-bold tabular-nums" aria-live="polite">{qty}</span>
+              <button type="button" onClick={() => setQty(Math.min(30, qty + 1))} aria-label="One more"
+                className="flex h-12 w-12 items-center justify-center rounded-full"><PlusIcon /></button>
+            </div>
+            <button className="btn-primary flex-1" onClick={() => onAdd({
+              productId: product.id, sizeId, addonIds, qty,
+              name: product.name, sizeName: size.name, unitPrice, addonNames: chosen.map((a) => a.name),
+            })}>
+              Add to Basket
+            </button>
           </div>
         </div>
-
-        <button className="btn-primary w-full justify-between" onClick={() => onAdd({
-          productId: product.id, sizeId, addonIds, qty,
-          name: product.name, sizeName: size.name, unitPrice, addonNames: chosen.map((a) => a.name),
-        })}>
-          <span>Add</span><Peso value={unitPrice * qty} />
-        </button>
       </div>
     </div>
   );
