@@ -13,13 +13,13 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
 };
 
 const TONE: Record<OrderStatus, string> = {
-  awaiting_payment: "bg-brand/25 text-ink",
-  awaiting_verification: "bg-brand/25 text-ink",
-  received: "bg-sky-100 text-sky-900",
-  preparing: "bg-amber-100 text-amber-900",
-  ready: "bg-leaf/15 text-leaf",
+  awaiting_payment: "bg-blush text-mist",
+  awaiting_verification: "bg-blush text-mist",
+  received: "bg-olive text-mist",
+  preparing: "bg-lime text-mist",
+  ready: "bg-brand text-mist",
   picked_up: "bg-ink/10 text-ink",
-  out_for_delivery: "bg-leaf/15 text-leaf",
+  out_for_delivery: "bg-brand text-mist",
   delivered: "bg-ink/10 text-ink",
   cancelled: "bg-alert/10 text-alert",
 };
