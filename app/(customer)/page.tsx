@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { getMenu } from "@/lib/menu";
 import { isWithinShopHours } from "@/lib/rules";
 import { MenuClient } from "./MenuClient";
@@ -5,6 +6,7 @@ import { MenuClient } from "./MenuClient";
 export const metadata = { title: "Menu · Seven Coffee & Tea" };
 
 export default async function MenuPage() {
+  await connection(); // menu, prices and open/closed state are per request
   const menu = await getMenu();
   const open = isWithinShopHours(new Date());
   return (
