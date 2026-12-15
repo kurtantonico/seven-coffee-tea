@@ -1,14 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { DrinkImage } from "@/components/DrinkImage";
 import { BagIcon, BellIcon, FrappeIcon, HotCupIcon, IcedCupIcon, SearchIcon } from "@/components/icons";
 import { Peso } from "@/components/Peso";
 import { ProductSheet } from "@/components/ProductSheet";
+import { Welcome, WELCOMED_KEY } from "@/components/Welcome";
 import { useCart } from "@/lib/cart";
 import type { Menu, MenuProduct } from "@/lib/menu-types";
 
 /** Tile colours alternate like the reference's "Recommended for you" cards. */
+function readWelcomed(): boolean {
+  try { return !!localStorage.getItem(WELCOMED_KEY); } catch { return true; }
+}
+
 export const TILES = ["bg-blush", "bg-olive", "bg-lime"] as const;
 
 const CATEGORY_LOOK: Record<string, { icon: typeof HotCupIcon; circle: string }> = {
@@ -23,6 +28,12 @@ export function MenuClient({ menu, open, greeting }: { menu: Menu; open: boolean
   const [sheet, setSheet] = useState<{ product: MenuProduct; tile: string } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const { add } = useCart();
+  // Shown once per device. The server render treats everyone as welcomed, so it never flashes.
+  const seen = useSyncExternalStore(() => () => {}, readWelcomed, () => true);
+  const [dismissed, setDismissed] = useState(false);
+  const welcome = !seen && !dismissed;
+  const finishWelcome = () => { setDismissed(true); try { localStorage.setItem(WELCOMED_KEY, "1"); } catch { /* ignore */ } };
+  const featured = useMemo(() => menu.categories.map((c) => c.products[0]).filter(Boolean), [menu]);
 
   const category = menu.categories.find((c) => c.id === tab) ?? menu.categories[0];
   const catName = (id: string) => menu.categories.find((c) => c.id === id)?.name;
@@ -123,6 +134,11 @@ export function MenuClient({ menu, open, greeting }: { menu: Menu; open: boolean
           );
         })}
       </ul>
+
+      {welcome && (
+        <Welcome featured={featured} categoryOf={(p) => catName(p.categoryId)} onStart={finishWelcome}
+          onPick={(p) => { finishWelcome(); setSheet({ product: p, tile: "bg-lime" }); }} />
+      )}
 
       {sheet && (
         <ProductSheet product={sheet.product} tile={sheet.tile} category={catName(sheet.product.categoryId)} addons={menu.addons}
