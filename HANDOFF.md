@@ -33,7 +33,7 @@ The plan (`docs/superpowers/plans/2026-12-15-seven-coffee-app.md`) has each rema
 ## What works today
 
 - **Customer** (`/`): menu with category tabs → product sheet (default size preselected, add-ons, qty) → cart (bulk badge at 10+ cups) → checkout (pickup or delivery, ASAP or a scheduled slot, PH mobile check, privacy tick, GCash online or GCash QR with screenshot, card disabled) → `/track/<token>` (polls every 3 s, status stepper, re-upload after a rejected proof).
-- **Staff** (`/staff/login`): login, role-based home, nav filtered by role, 5-minute idle logout. Only these pages exist so far: `/staff/queue`, `/staff/counter`, `/staff/admin/reports`, and they are **placeholders**. The other nav links (Verify, Hand-over, Stock, Menu, Recipes, Restock, Staff, Audit log, Orders) give 404 until Tasks 9–12.
+- **Sign-in** (`/login`, role-neutral, back button): login, role-based home, nav filtered by role, 5-minute idle logout. Only these pages exist so far: `/staff/queue`, `/staff/counter`, `/staff/admin/reports`, and they are **placeholders**. The other nav links (Verify, Hand-over, Stock, Menu, Recipes, Restock, Staff, Audit log, Orders) give 404 until Tasks 9–12.
 - **Payments:**
   - QR: the order is created, the screenshot is uploaded to `payment-proofs/<order_id>/…`, and the order waits for the cashier (`verify_payment`).
   - Gateway: `start_gateway_payment` → PayMongo checkout → the webhook (`/api/paymongo/webhook`) or the tracking page's sync calls `mark_gateway_paid`. That call is idempotent, so stock is deducted once.
@@ -52,7 +52,8 @@ The plan (`docs/superpowers/plans/2026-12-15-seven-coffee-app.md`) has each rema
 3. **PayMongo webhook.** After the deploy, register `https://<vercel-url>/api/paymongo/webhook` for event `checkout_session.payment.paid`. Put its `whsk_` secret in `PAYMONGO_WEBHOOK_SECRET` (locally and on Vercel).
 4. **Real admin account.** The user runs `node scripts/create-admin.mjs <username> "<name>" <PIN> admin` and picks the PIN themselves.
 5. **GCash QR image.** The checkout shows a placeholder until the admin uploads the shop's QR (Task 11 adds the upload; the path is stored in `settings.gcash_qr_path`, bucket `menu-images`).
-6. **Leftover test data.** Order `S7-1215-060` ("TEST Ana", awaiting verification) was left on purpose, to try Task 9's Verify screen. `cleanupTestOrders()` removes every `TEST %` order.
+6. **Test data.** Every integration-test run deletes all `TEST %` orders, so there is no sample order waiting in Verify; place one from the customer site to try Task 9.
+7. **Menu prices.** The 11 drinks and photos come from the owner's menu board; their prices are placeholders to confirm.
 
 ## Decisions made along the way (rulings)
 

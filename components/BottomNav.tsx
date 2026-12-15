@@ -34,9 +34,9 @@ export function BottomNav() {
   }, []);
   const items = [
     { href: "/", label: "Home", icon: HomeIcon, active: path === "/" },
-    { href: token ? `/track/${token}` : "/", label: "Orders", icon: ReceiptIcon, active: path.startsWith("/track") },
+    { href: token ? `/track/${token}` : "/orders", label: "Orders", icon: ReceiptIcon, active: path.startsWith("/track") || path === "/orders" },
     { href: "/cart", label: "Cart", icon: BagIcon, active: path === "/cart" || path === "/checkout", badge: cups },
-    { href: "/staff/login", label: "Staff", icon: UserIcon, active: false },
+    { href: "/login", label: "Account", icon: UserIcon, active: false },
   ];
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">

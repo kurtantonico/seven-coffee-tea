@@ -11,7 +11,7 @@ export function IdleLogout({ minutes }: { minutes: number }) {
     let timer: ReturnType<typeof setTimeout>;
     const logout = async () => {
       await createBrowserSupabase().auth.signOut();
-      router.replace("/staff/login?error=idle");
+      router.replace("/login?error=idle");
       router.refresh();
     };
     const reset = () => {

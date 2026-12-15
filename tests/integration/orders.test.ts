@@ -1,13 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { admin, cleanupTestOrders, closeDb, db, nextOpenSlot, signInAs } from "./helpers";
+import { admin, cleanupTestOrders, closeDb, db, nextOpenSlot, signInAs, TEST_DRINK, showTestDrink, hideTestDrink } from "./helpers";
 
 let svc: SupabaseClient;
 let cashier: SupabaseClient;
 let barista: SupabaseClient;
 let boss: SupabaseClient;
 let americanoReg: string;
-let latteReg: string;
 
 async function sizeId(product: string, size = "Regular") {
   const [r] = await db()`select s.id from public.product_sizes s join public.products p on p.id = s.product_id
@@ -36,15 +35,16 @@ async function place(p: object) {
 }
 
 beforeAll(async () => {
+  await showTestDrink();
   svc = admin();
   cashier = await signInAs("cashier");
   barista = await signInAs("barista");
   boss = await signInAs("admin");
-  americanoReg = await sizeId("Americano");
-  latteReg = await sizeId("Café Latte");
+  americanoReg = await sizeId(TEST_DRINK);
 });
 
 afterAll(async () => {
+  await hideTestDrink();
   await cleanupTestOrders();
   await closeDb();
 });
@@ -91,7 +91,7 @@ describe("walk-in and confirmation", () => {
   });
 
   it("confirm_order twice deducts stock once", async () => {
-    const o = await place(onlineOrder([{ size_id: latteReg, qty: 1 }]));
+    const o = await place(onlineOrder([{ size_id: americanoReg, qty: 1 }]));
     await db()`insert into public.payments (order_id, method, path, amount, status, gateway_ref)
                values (${o.order_id}, 'gcash', 'gateway', ${o.total}, 'pending', ${"cs_test_" + o.order_id})`;
     const before = await beans();

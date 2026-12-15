@@ -67,6 +67,36 @@ export async function cleanupTestOrders() {
   });
 }
 
+/**
+ * A test-only drink with fixed prices (Regular ₱120 / 18 g beans, Large ₱140 / 27 g beans), so the
+ * tests never depend on the shop's real menu. Active only while a test file runs.
+ */
+export const TEST_DRINK = "TEST Americano";
+export async function showTestDrink() {
+  const sql = db();
+  await sql.begin(async (tx) => {
+    let [p] = await tx`select id from public.products where name = ${TEST_DRINK}`;
+    if (!p) {
+      [p] = await tx`insert into public.products (category_id, name, description, sort, active)
+                     values ((select id from public.categories where name = 'Coffee'), ${TEST_DRINK}, 'Test fixture', 999, true)
+                     returning id`;
+    }
+    await tx`update public.products set active = true where id = ${p.id}`;
+    for (const [name, price, beans, cup, isDefault] of [["Regular", 12000, 18, "16 oz cups", true], ["Large", 14000, 27, "22 oz cups", false]] as const) {
+      const [s] = await tx`insert into public.product_sizes (product_id, name, price, is_default)
+                           values (${p.id}, ${name}, ${price}, ${isDefault})
+                           on conflict (product_id, name) do update set price = excluded.price returning id`;
+      await tx`insert into public.recipes (product_size_id, supply_id, amount)
+               select ${s.id}, id, case name when 'Coffee beans' then ${beans}::numeric else 1 end
+               from public.supplies where name in ('Coffee beans', ${cup})
+               on conflict (product_size_id, supply_id) do nothing`;
+    }
+  });
+}
+export async function hideTestDrink() {
+  await db()`update public.products set active = false where name = ${TEST_DRINK}`;
+}
+
 export async function closeDb() {
   await _sql?.end();
   _sql = null;

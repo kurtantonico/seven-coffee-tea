@@ -70,7 +70,7 @@ export function Welcome({ featured, categoryOf, onStart, onPick }: {
 
         <button onClick={() => leave(onStart)} className="btn-primary w-full">Get Started</button>
         <p className="mt-4 text-center text-sm text-gold">
-          Staff? <Link href="/staff/login" className="font-semibold text-ink">Sign in</Link>
+          Have an account? <Link href="/login" className="font-semibold text-ink">Sign in</Link>
         </p>
       </div>
     </div>

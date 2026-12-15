@@ -12,10 +12,10 @@ export type StaffSession = { userId: string; username: string; displayName: stri
 export async function requireStaff(allowed: Role[]): Promise<StaffSession> {
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/staff/login");
+  if (!user) redirect("/login");
   const { data: profile } = await supabase
     .from("staff_profiles").select("username, display_name, role, active").eq("id", user.id).maybeSingle();
-  if (!profile || !profile.active) redirect("/staff/login?error=inactive");
+  if (!profile || !profile.active) redirect("/login?error=inactive");
   const role = profile.role as Role;
   if (role !== "admin" && !allowed.includes(role)) redirect(roleHome(role));
   return { userId: user.id, username: profile.username, displayName: profile.display_name, role };

@@ -34,6 +34,7 @@ Current progress and next steps: `HANDOFF.md`.
 | `npm run db:seed` | Migrate, then run `supabase/seed.sql` (idempotent) |
 | `npm run lint` / `npx tsc --noEmit` | Lint / typecheck |
 | `node scripts/create-admin.mjs <username> "<name>" <6-digit PIN> [role]` | Create or update a staff account. The **user** chooses real PINs; never invent one. |
+| `node scripts/upload-menu-images.mjs` | Upload `supabase/menu-images/*.webp` (the drink photos) to the `menu-images` bucket |
 
 Before calling a change done: `npx tsc --noEmit`, `npm run lint`, `npm test`, and `npm run test:int` if SQL or server code changed.
 
@@ -51,7 +52,7 @@ Before calling a change done: `npx tsc --noEmit`, `npm run lint`, `npm test`, an
 - **Time** is `Asia/Manila`. Shop hours: Tue–Sat 06:30–19:00. Helpers in `lib/rules.ts` and `lib/slots.ts`.
 - **Bulk orders:** 10–30 cups, at least 2 h ahead, at least 50% down (settings `bulk_lead_hours`, `min_down_percent`). Over 30 cups is refused.
 - **Statuses (exact):** `awaiting_payment`, `awaiting_verification`, `received`, `preparing`, `ready`, `picked_up`, `out_for_delivery`, `delivered`, `cancelled`.
-- **Roles:** `admin`, `cashier`, `barista`; the admin passes every check. Staff log in with username + 6-digit PIN; the auth email is `<username>@staff.local`. Idle logout after 5 minutes (`settings.idle_minutes`).
+- **Roles:** `admin`, `cashier`, `barista`; the admin passes every check. Sign-in is at **`/login`** and never says "staff": the account's role decides where it lands (`roleHome`). Customers are guests with no accounts. Username + 6-digit PIN; the auth email is `<username>@staff.local`. Idle logout after 5 minutes (`settings.idle_minutes`).
 - **Order codes** are `S7-MMDD-NNN`. Customers follow an order with an unguessable `tracking_token` at `/track/<token>`.
 - **Privacy notice** at checkout (exact text, must be ticked): "We use your name, mobile number and address only to prepare and deliver this order, in line with the Data Privacy Act of 2012."
 - **Card payment** stays "Coming soon" and disabled.
@@ -61,7 +62,12 @@ Before calling a change done: `npx tsc --noEmit`, `npm run lint`, `npm test`, an
 - Secrets live only in `.env.local` (git-ignored, chmod 600). The user adds them. Never print, log, commit or echo their values: check presence or prefix only. The variable names are in `.env.example`.
 - PayMongo: only `sk_test_` keys. `gatewayEnabled()` refuses anything else.
 - Never store card or GCash credentials. Proof screenshots go to the private `payment-proofs` bucket; staff view them through short-lived signed URLs.
-- Test staff accounts are `test-admin`, `test-cashier` and `test-barista` (PIN in `tests/integration/helpers.ts`). Test orders use names starting with `TEST `; `cleanupTestOrders()` removes them.
+- Test staff accounts are `test-admin`, `test-cashier` and `test-barista` (PIN in `tests/integration/helpers.ts`). Test orders use names starting with `TEST `; `cleanupTestOrders()` removes them (every run deletes all `TEST %` orders).
+- Tests order the hidden fixture drink `TEST Americano` (₱120 / 18 g beans), switched on only while a test file runs, so they never depend on the real menu.
+
+## Menu
+
+- The real menu is the shop's board: 11 drinks in Coffee, Milk tea, Refreshers, Frappe (`supabase/seed.sql`). Photos were cut from the owner's menu image into `supabase/menu-images/`. **Prices are placeholders** until the owner confirms them. Drinks that leave the menu are deactivated, never deleted.
 
 ## UI and design system
 

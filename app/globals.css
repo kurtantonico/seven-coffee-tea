@@ -130,7 +130,16 @@ h1, h2, .display {
 [data-reveal] .rise { animation: rise 300ms var(--ease-out) var(--d, 0ms) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
+/* Special Offers banner slides down into place on each menu load: it unrolls from its
+   top edge while settling 16px, on the strong ease-out so it starts at once and eases in. */
+.promo-in { animation: promo-in 500ms var(--ease-out) 80ms both; }
+@keyframes promo-in {
+  from { opacity: 0; transform: translateY(-16px); clip-path: inset(0 0 100% 0 round 28px); }
+  to { opacity: 1; transform: translateY(0); clip-path: inset(0 0 0 0 round 28px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .promo-in { animation-name: fade; animation-duration: 250ms; }
   .sheet-panel, .sheet-backdrop[data-closing] .sheet-panel { transform: none; transition: none; }
   .toast, .toast[data-closing] { transform: none; }
   .step-dot, .step-dot[data-on] { transform: none; }

@@ -19,6 +19,7 @@ export const TILES = ["bg-blush", "bg-olive", "bg-lime"] as const;
 const CATEGORY_LOOK: Record<string, { icon: typeof HotCupIcon; circle: string }> = {
   Coffee: { icon: HotCupIcon, circle: "bg-brand" },
   "Milk tea": { icon: IcedCupIcon, circle: "bg-sky" },
+  Refreshers: { icon: IcedCupIcon, circle: "bg-blush" },
   Frappe: { icon: FrappeIcon, circle: "bg-lime" },
 };
 
@@ -88,7 +89,7 @@ export function MenuClient({ menu, open, greeting }: { menu: Menu; open: boolean
       {!q && (
         <section className="rise mb-6" style={d(90)}>
           <h2 className="mb-3 text-2xl">Special Offers</h2>
-          <div className="relative overflow-hidden rounded-[28px] bg-lime p-5 text-mist">
+          <div className="promo-in relative overflow-hidden rounded-[28px] bg-lime p-5 text-mist">
             <p className="display max-w-[75%] text-[28px]">
               {open ? "Order ahead, skip the line at the counter" : "We're closed — schedule your next coffee"}
             </p>
@@ -121,9 +122,8 @@ export function MenuClient({ menu, open, greeting }: { menu: Menu; open: boolean
         </div>
       )}
 
-      <div className="rise mb-3 flex items-baseline justify-between" style={d(160)}>
+      <div className="rise mb-3" style={d(160)}>
         <h2 className="text-2xl">{q ? `Results for “${query.trim()}”` : category ? category.name : "Menu"}</h2>
-        <span className="text-sm text-muted">{products.length} drinks</span>
       </div>
 
       {products.length === 0 && <p className="card text-center text-muted">No drinks match your search.</p>}

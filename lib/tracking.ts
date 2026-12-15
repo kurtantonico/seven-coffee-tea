@@ -13,15 +13,18 @@ export type TrackedOrder = {
 export async function getTrackedOrder(token: string, sync = true): Promise<TrackedOrder | null> {
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) return null;
   const db = createAdminSupabase();
-  const { data: o } = await db.from("orders")
-    .select("id, code, status, fulfilment, pickup_at, total, amount_paid, cancel_reason, created_at, order_items(product_name, size_name, qty, line_total, created_at, order_item_addons(name)), payments(status, reject_reason, created_at)")
-    .eq("tracking_token", token).maybeSingle();
+  // Order and settings load in parallel (they used to run one after the other).
+  const [{ data: o }, { data: s }] = await Promise.all([
+    db.from("orders")
+        .select("id, code, status, fulfilment, pickup_at, total, amount_paid, cancel_reason, created_at, order_items(product_name, size_name, qty, line_total, created_at, order_item_addons(name)), payments(status, reject_reason, created_at)")
+        .eq("tracking_token", token).maybeSingle(),
+    db.from("settings").select("min_down_percent").eq("id", 1).single(),
+  ]);
   if (!o) return null;
   if (sync && o.status === "awaiting_payment" && (o.payments ?? []).some((p: { status: string }) => p.status === "pending")) {
     await syncGatewayPayments(o.id);
     return getTrackedOrder(token, false);
   }
-  const { data: s } = await db.from("settings").select("min_down_percent").eq("id", 1).single();
   const latest = [...(o.payments ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
   return {
     orderId: o.id, code: o.code, status: o.status, fulfilment: o.fulfilment, pickupAt: o.pickup_at,

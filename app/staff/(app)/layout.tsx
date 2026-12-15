@@ -2,7 +2,7 @@ import { IdleLogout } from "@/components/IdleLogout";
 import { StaffNav } from "@/components/StaffNav";
 import { requireStaff } from "@/lib/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { staffLogout } from "../login/actions";
+import { staffLogout } from "@/app/login/actions";
 
 export default async function StaffLayout({ children }: { children: React.ReactNode }) {
   const me = await requireStaff(["barista", "cashier"]);

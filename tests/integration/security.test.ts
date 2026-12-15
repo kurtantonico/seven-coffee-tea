@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { anon, cleanupTestOrders, closeDb, db, signInAs } from "./helpers";
+import { anon, cleanupTestOrders, closeDb, db, signInAs, TEST_DRINK, showTestDrink, hideTestDrink } from "./helpers";
 
 let cashier: SupabaseClient;
 let barista: SupabaseClient;
@@ -8,11 +8,12 @@ let boss: SupabaseClient;
 let orderId: string;
 
 beforeAll(async () => {
+  await showTestDrink();
   cashier = await signInAs("cashier");
   barista = await signInAs("barista");
   boss = await signInAs("admin");
   const [size] = await db()`select s.id from public.product_sizes s join public.products p on p.id = s.product_id
-                            where p.name = 'Americano' and s.name = 'Regular'`;
+                            where p.name = ${TEST_DRINK} and s.name = 'Regular'`;
   const { data, error } = await cashier.rpc("create_walkin_order", {
     p: { items: [{ size_id: size.id, addon_ids: [], qty: 1 }], customer_name: "TEST Security",
          payment: { method: "cash", amount: 12000 } },
@@ -22,6 +23,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await hideTestDrink();
   await cleanupTestOrders();
   await closeDb();
 });
@@ -45,7 +47,7 @@ describe("row-level security", () => {
   it("anon cannot write anything", async () => {
     const { error } = await anon().from("categories").insert({ name: "TEST hack" });
     expect(error).not.toBeNull();
-    const { data } = await anon().from("products").update({ name: "hacked" }).eq("name", "Americano").select();
+    const { data } = await anon().from("products").update({ name: "hacked" }).eq("name", TEST_DRINK).select();
     expect(data ?? []).toEqual([]);
   });
 

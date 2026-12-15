@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { admin, cleanupTestOrders, closeDb, db, nextOpenSlot } from "./helpers";
+import { admin, cleanupTestOrders, closeDb, db, nextOpenSlot, TEST_DRINK, showTestDrink, hideTestDrink } from "./helpers";
 import { createCheckout, gatewayEnabled } from "@/lib/paymongo";
 
 let svc: SupabaseClient;
@@ -16,12 +16,13 @@ async function place() {
 }
 
 beforeAll(async () => {
+  await showTestDrink();
   svc = admin();
   const [r] = await db()`select s.id from public.product_sizes s join public.products p on p.id = s.product_id
-                         where p.name = 'Americano' and s.name = 'Regular'`;
+                         where p.name = ${TEST_DRINK} and s.name = 'Regular'`;
   size = r.id;
 });
-afterAll(async () => { await cleanupTestOrders(); await closeDb(); });
+afterAll(async () => { await hideTestDrink(); await cleanupTestOrders(); await closeDb(); });
 
 describe("gateway payments", () => {
   it("start_gateway_payment enforces the down payment and mark_gateway_paid confirms once", async () => {

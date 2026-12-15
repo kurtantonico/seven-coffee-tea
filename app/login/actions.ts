@@ -29,5 +29,5 @@ export async function staffLogin(_prev: LoginState, form: FormData): Promise<Log
 export async function staffLogout() {
   const supabase = await createServerSupabase();
   await supabase.auth.signOut();
-  redirect("/staff/login");
+  redirect("/login");
 }
