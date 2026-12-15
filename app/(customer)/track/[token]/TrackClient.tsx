@@ -51,8 +51,13 @@ export function TrackClient({ token, initial, uploadFailed }: { token: string; i
         <ol className="card flex flex-col gap-3" aria-label="Order progress">
           {steps.map((s, i) => (
             <li key={s} className="flex items-center gap-3">
-              <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${i <= at ? "bg-leaf text-mist" : "bg-ink/10 text-muted"}`}>
+              <span data-on={i <= at || undefined}
+                className={`step-dot relative flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${i <= at ? "bg-leaf text-mist" : "bg-ink/10 text-muted"}`}>
                 {i < at ? "✓" : i + 1}
+                {/* One ring pulse when the order becomes ready or is delivered (row 3). */}
+                {i === at && (s === "ready" || s === "delivered") && (
+                  <span key={s} aria-hidden className="step-ring absolute inset-0 rounded-full bg-leaf" />
+                )}
               </span>
               <span className={i === at ? "font-bold" : i < at ? "" : "text-muted"}>{STATUS_LABEL[s]}</span>
             </li>

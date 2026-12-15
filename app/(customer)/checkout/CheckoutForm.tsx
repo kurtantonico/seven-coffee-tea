@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useMemo, useState } from "react";
 import { Peso } from "@/components/Peso";
+import { Reveal } from "@/components/Reveal";
 import { cartTotals, useCart } from "@/lib/cart";
 import type { Menu } from "@/lib/menu-types";
 import { validateProofFile } from "@/lib/proof";
@@ -76,13 +77,13 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
             </button>
           ))}
         </div>
-        {fulfilment === "delivery" && (
-          <div>
+        <Reveal open={fulfilment === "delivery"}>
+          <div className="pt-1">
             <label className="label" htmlFor="address">Delivery address</label>
             <textarea id="address" name="address" rows={2} className="field py-2" required placeholder="House no., street, barangay, landmark" />
             <p className="mt-1 text-sm text-muted">{settings.serviceArea} · Delivery fee <Peso value={settings.deliveryFee} /></p>
           </div>
-        )}
+        </Reveal>
       </section>
 
       <section className="card flex flex-col gap-3">
@@ -96,8 +97,8 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
           <button type="button" aria-pressed={effectiveWhen === "later"} onClick={() => setWhen("later")}
             className={`btn ${effectiveWhen === "later" ? "bg-brand text-mist" : "bg-surface"}`}>Schedule</button>
         </div>
-        {effectiveWhen === "later" && (
-          <div className="grid grid-cols-2 gap-2">
+        <Reveal open={effectiveWhen === "later"}>
+          <div className="grid grid-cols-2 gap-2 pt-1">
             <div>
               <label className="label" htmlFor="day">Day</label>
               <select id="day" name="day" className="field">{days.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}</select>
@@ -107,7 +108,7 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
               <select id="time" name="time" className="field" defaultValue="10:00">{times.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select>
             </div>
           </div>
-        )}
+        </Reveal>
       </section>
 
       <section className="card flex flex-col gap-3">
@@ -151,7 +152,7 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
         </div>
         {payAmount === "min" && <p className="text-sm text-muted">Pay the balance when you pick up or on delivery.</p>}
 
-        {payPath === "qr" && (
+        <Reveal open={payPath === "qr"}>
           <div className="flex flex-col gap-3 rounded-xl bg-mist p-3">
             <p className="text-sm">1. Scan with GCash and send exactly <Peso value={due} className="font-bold" /> to <b>{settings.gcashName}</b>.</p>
             {settings.gcashQrUrl
@@ -169,7 +170,7 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
               {fileError && <p role="alert" className="mt-1 text-sm font-medium text-alert">{fileError}</p>}
             </div>
           </div>
-        )}
+        </Reveal>
       </section>
 
       <section className="card flex flex-col gap-2">
@@ -189,7 +190,7 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
       </label>
 
       {state.error && !state.trackingToken && <p role="alert" className="rounded-xl bg-alert/10 p-3 text-sm font-medium text-alert">{state.error}</p>}
-      <button className="btn-primary" disabled={pending || lines.length === 0 || !!fileError}>
+      <button className="btn-primary" disabled={pending || lines.length === 0 || (payPath === "qr" && !!fileError)}>
         {pending ? "Placing order…" : `Place order · Pay`}&nbsp;<Peso value={due} />
       </button>
     </form>

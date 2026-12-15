@@ -20,6 +20,9 @@ export function Welcome({ featured, categoryOf, onStart, onPick }: {
 }) {
   const [i, setI] = useState(0);
   const drink = featured[i];
+  // Fade and lift away (350ms), then hand over to the menu underneath.
+  const [leaving, setLeaving] = useState(false);
+  const leave = (then: () => void) => { if (leaving) return; setLeaving(true); then(); };
 
   useEffect(() => {
     if (featured.length < 2) return;
@@ -28,7 +31,8 @@ export function Welcome({ featured, categoryOf, onStart, onPick }: {
   }, [featured.length]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Welcome to Seven Coffee & Tea" className="fixed inset-0 z-[60] flex justify-center bg-mist">
+    <div role="dialog" aria-modal="true" aria-label="Welcome to Seven Coffee & Tea" data-leaving={leaving || undefined}
+      className="welcome fixed inset-0 z-[60] flex justify-center bg-mist">
       <div className="flex h-full w-full max-w-md flex-col px-4 pb-6 pt-5">
         <div className="relative flex flex-1 flex-col items-center overflow-hidden rounded-[36px] bg-lime px-5 pt-6 text-mist">
           <span className="rounded-full bg-mist px-5 py-2 text-sm font-medium text-ink">Your daily pour</span>
@@ -45,8 +49,8 @@ export function Welcome({ featured, categoryOf, onStart, onPick }: {
                 <span className="truncate font-medium">{drink.name}</span>
                 <span className="flex items-center gap-3">
                   <Peso value={drink.sizes[0].price} className="display text-2xl" />
-                  <button onClick={() => onPick(drink)} aria-label={`Add ${drink.name}`}
-                    className="flex h-14 w-14 items-center justify-center rounded-full bg-mist text-ink">
+                  <button onClick={() => leave(() => onPick(drink))} aria-label={`Add ${drink.name}`}
+                    className="press flex h-14 w-14 items-center justify-center rounded-full bg-mist text-ink">
                     <PlusIcon className="h-6 w-6" />
                   </button>
                 </span>
@@ -59,12 +63,12 @@ export function Welcome({ featured, categoryOf, onStart, onPick }: {
           <div className="my-6 flex items-center justify-center gap-2" role="tablist" aria-label="Featured drinks">
             {featured.map((p, n) => (
               <button key={p.id} role="tab" aria-selected={n === i} aria-label={p.name} onClick={() => setI(n)}
-                className={`h-2.5 rounded-full transition-all ${n === i ? "w-2.5 bg-ink" : "w-8 bg-ink/40"}`} />
+                className={`h-2.5 rounded-full transition-[width,background-color] duration-300 ease-[var(--ease-in-out)] ${n === i ? "w-2.5 bg-ink" : "w-8 bg-ink/40"}`} />
             ))}
           </div>
         )}
 
-        <button onClick={onStart} className="btn-primary w-full">Get Started</button>
+        <button onClick={() => leave(onStart)} className="btn-primary w-full">Get Started</button>
         <p className="mt-4 text-center text-sm text-gold">
           Staff? <Link href="/staff/login" className="font-semibold text-ink">Sign in</Link>
         </p>

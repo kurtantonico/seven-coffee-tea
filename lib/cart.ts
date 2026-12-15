@@ -7,6 +7,7 @@ import type { CartLine } from "./types";
 export type CartItem = CartLine & { name: string; sizeName: string; unitPrice: number; addonNames: string[] };
 
 const KEY = "s7-cart";
+export const CART_ADDED_EVENT = "s7:cart-added";
 
 function sameLine(a: CartLine, b: CartLine) {
   return a.productId === b.productId && a.sizeId === b.sizeId &&
@@ -57,7 +58,11 @@ export function useCart() {
   const lines = useSyncExternalStore(subscribe, read, () => EMPTY);
   return {
     lines,
-    add: useCallback((line: CartItem) => write(addLine(read(), line)), []),
+    add: useCallback((line: CartItem) => {
+      write(addLine(read(), line));
+      // Lets the bottom-nav badge confirm the add where the cart lives.
+      window.dispatchEvent(new CustomEvent(CART_ADDED_EVENT));
+    }, []),
     setQty: useCallback((index: number, qty: number) =>
       write(qty < 1 ? read().filter((_, i) => i !== index) : read().map((l, i) => (i === index ? { ...l, qty } : l))), []),
     remove: useCallback((index: number) => write(read().filter((_, i) => i !== index)), []),

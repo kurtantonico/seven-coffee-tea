@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { CartItem } from "@/lib/cart";
 import type { MenuAddon, MenuProduct } from "@/lib/menu-types";
 import { DrinkImage } from "./DrinkImage";
@@ -24,23 +24,36 @@ export function ProductSheet({ product, addons, tile = "bg-brand", category, onA
   const unitPrice = size.price + chosen.reduce((s, a) => s + a.price, 0);
   const word = product.name.split(" ")[0];
 
+  // Exit: play the slide-down, then unmount. The timer is a fallback for reduced motion,
+  // where there is no transform transition to end.
+  const [closing, setClosing] = useState(false);
+  const done = useRef(false);
+  const finish = useCallback(() => { if (!done.current) { done.current = true; onClose(); } }, [onClose]);
+  const requestClose = useCallback(() => {
+    setClosing(true);
+    setTimeout(finish, 300);
+  }, [finish]);
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") requestClose(); };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
-  }, [onClose]);
+  }, [requestClose]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={product.name} className="fixed inset-0 z-50 flex justify-center bg-black/60">
-      <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-mist">
+    <div role="dialog" aria-modal="true" aria-label={product.name} data-closing={closing || undefined}
+      onClick={(e) => { if (e.target === e.currentTarget) requestClose(); }}
+      className="sheet-backdrop fixed inset-0 z-50 flex justify-center bg-black/60">
+      <div className="sheet-panel flex h-full w-full max-w-md flex-col overflow-y-auto bg-mist"
+        onTransitionEnd={(e) => { if (closing && e.target === e.currentTarget && e.propertyName === "transform") finish(); }}>
         {/* Coloured hero */}
         <div className={`relative shrink-0 overflow-hidden ${tile}`}>
           <div aria-hidden className="display pointer-events-none absolute inset-0 select-none overflow-hidden text-[150px] leading-[0.85] text-mist/10">
             <div className="-ml-4">{word}</div><div className="-ml-10">{word}</div>
           </div>
-          <button onClick={onClose} aria-label="Back to menu"
-            className="absolute left-4 top-4 z-10 flex h-14 w-14 items-center justify-center rounded-full bg-mist text-ink">
+          <button onClick={requestClose} aria-label="Back to menu"
+            className="press absolute left-4 top-4 z-10 flex h-14 w-14 items-center justify-center rounded-full bg-mist text-ink">
             <ArrowLeftIcon className="h-6 w-6" />
           </button>
           <DrinkImage src={product.imageUrl} name={product.name} category={category} className="relative mx-auto h-72 w-auto pt-10 pb-4" />
@@ -79,7 +92,7 @@ export function ProductSheet({ product, addons, tile = "bg-brand", category, onA
               <div className="flex gap-2">
                 {product.sizes.map((s) => (
                   <button key={s.id} type="button" onClick={() => setSizeId(s.id)} aria-pressed={s.id === sizeId}
-                    className={`h-14 flex-1 rounded-full text-base font-semibold transition ${s.id === sizeId ? "bg-brand text-mist" : "bg-card text-ink"}`}>
+                    className={`h-14 flex-1 rounded-full text-base font-semibold press ${s.id === sizeId ? "bg-brand text-mist" : "bg-card text-ink"}`}>
                     {s.name}
                   </button>
                 ))}
@@ -96,7 +109,7 @@ export function ProductSheet({ product, addons, tile = "bg-brand", category, onA
                   return (
                     <button key={a.id} type="button" aria-pressed={on}
                       onClick={() => setAddonIds(on ? addonIds.filter((x) => x !== a.id) : [...addonIds, a.id])}
-                      className={`h-11 rounded-full px-4 text-sm font-medium transition ${on ? "bg-brand text-mist" : "bg-card text-ink"}`}>
+                      className={`h-11 rounded-full px-4 text-sm font-medium press ${on ? "bg-brand text-mist" : "bg-card text-ink"}`}>
                       {a.name} <span className={on ? "text-mist/70" : "text-muted"}>+<Peso value={a.price} /></span>
                     </button>
                   );
@@ -110,15 +123,18 @@ export function ProductSheet({ product, addons, tile = "bg-brand", category, onA
           <div className="mt-auto flex items-center gap-3">
             <div className="flex h-14 items-center gap-1 rounded-full bg-card px-1">
               <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="One less"
-                className="flex h-12 w-12 items-center justify-center rounded-full"><MinusIcon /></button>
+                className="press flex h-12 w-12 items-center justify-center rounded-full"><MinusIcon /></button>
               <span className="w-6 text-center text-lg font-bold tabular-nums" aria-live="polite">{qty}</span>
               <button type="button" onClick={() => setQty(Math.min(30, qty + 1))} aria-label="One more"
-                className="flex h-12 w-12 items-center justify-center rounded-full"><PlusIcon /></button>
+                className="press flex h-12 w-12 items-center justify-center rounded-full"><PlusIcon /></button>
             </div>
-            <button className="btn-primary flex-1" onClick={() => onAdd({
-              productId: product.id, sizeId, addonIds, qty,
-              name: product.name, sizeName: size.name, unitPrice, addonNames: chosen.map((a) => a.name),
-            })}>
+            <button className="btn-primary flex-1" disabled={closing} onClick={() => {
+              onAdd({
+                productId: product.id, sizeId, addonIds, qty,
+                name: product.name, sizeName: size.name, unitPrice, addonNames: chosen.map((a) => a.name),
+              });
+              requestClose();
+            }}>
               Add to Basket
             </button>
           </div>

@@ -18,6 +18,11 @@
   --periwinkle-300: #9fb2ee; /* iced category icon */
   --cream-50: #ffffff;     /* white pill CTAs and headings */
   --red-400: #ff6b5e;
+
+  /* Motion tokens (Emil Kowalski's curves). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* ---------- Layer 2: semantic tokens (what each colour is for) ---------- */
@@ -57,7 +62,14 @@ h1, h2, .display {
 /* ---------- Layer 3: component tokens ---------- */
 /* Big, clear tap targets everywhere (5.2.5). */
 @utility btn {
-  @apply inline-flex min-h-12 items-center justify-center rounded-full px-5 text-base font-semibold transition active:scale-[0.98] disabled:opacity-40;
+  @apply inline-flex min-h-12 items-center justify-center rounded-full px-5 text-base font-semibold disabled:opacity-40;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease, opacity 160ms ease;
+  &:active:not(:disabled) { transform: scale(0.97); }
+}
+/* Press feedback for any other tappable element (row 5). */
+@utility press {
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease;
+  &:active { transform: scale(0.96); }
 }
 @utility btn-primary { @apply btn min-h-14 bg-ink text-lg font-medium text-mist; }
 @utility btn-accent { @apply btn bg-brand text-mist; }
@@ -67,4 +79,65 @@ h1, h2, .display {
 @utility field { @apply min-h-12 w-full rounded-2xl bg-card px-4 text-base text-ink outline-none placeholder:text-muted/60 focus:border-brand focus:ring-4 focus:ring-brand/20; }
 @utility label { @apply mb-1 block text-sm font-medium text-muted; }
 
+/* ---------- Motion ---------- */
 @keyframes fadein { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+/* Row 1 — product sheet rises from below, exits the same way. */
+.sheet-backdrop {
+  opacity: 1;
+  transition: opacity 250ms ease;
+  @starting-style { opacity: 0; }
+}
+.sheet-backdrop[data-closing] { opacity: 0; transition-duration: 200ms; }
+.sheet-panel {
+  transform: translateY(0);
+  transition: transform 400ms var(--ease-drawer);
+  @starting-style { transform: translateY(100%); }
+}
+.sheet-backdrop[data-closing] .sheet-panel { transform: translateY(100%); transition-duration: 250ms; }
+
+/* Row 2 — toast enters and exits from the top edge. */
+.toast {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out);
+  @starting-style { opacity: 0; transform: translateY(-16px); }
+}
+.toast[data-closing] { opacity: 0; transform: translateY(-16px); transition-duration: 200ms; }
+
+/* Row 3 — tracking stepper. */
+.step-dot {
+  transform: scale(0.88);
+  transition: transform 300ms var(--ease-out), background-color 300ms ease, color 300ms ease;
+}
+.step-dot[data-on] { transform: scale(1); }
+.step-ring { animation: ring 600ms var(--ease-out) 1 both; }
+@keyframes ring { from { transform: scale(1); opacity: 0.5; } to { transform: scale(1.7); opacity: 0; } }
+
+/* Row 4 — checkout sections expand instead of shoving the page. */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 250ms var(--ease-out), opacity 200ms ease;
+}
+.reveal[data-open] { grid-template-rows: 1fr; opacity: 1; }
+.reveal > * { min-height: 0; overflow: hidden; }
+
+/* Row 6 — welcome exit and the one-time menu reveal. */
+.welcome { transition: opacity 350ms var(--ease-out), transform 350ms var(--ease-out); }
+.welcome[data-leaving] { opacity: 0; transform: scale(1.04); pointer-events: none; }
+[data-reveal] .rise { animation: rise 300ms var(--ease-out) var(--d, 0ms) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-panel, .sheet-backdrop[data-closing] .sheet-panel { transform: none; transition: none; }
+  .toast, .toast[data-closing] { transform: none; }
+  .step-dot, .step-dot[data-on] { transform: none; }
+  .step-ring { display: none; }
+  .reveal { transition: opacity 200ms ease; }
+  .welcome[data-leaving] { transform: none; }
+  [data-reveal] .rise { animation-name: fade; }
+  .btn:active:not(:disabled), .press:active { transform: none; }
+}
+@keyframes fade { from { opacity: 0; } }
