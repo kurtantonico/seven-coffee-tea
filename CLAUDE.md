@@ -66,9 +66,10 @@ Before calling a change done: `npx tsc --noEmit`, `npm run lint`, `npm test`, an
 ## UI and design system
 
 - Phone-first, big tap targets (`min-h-12`), counter ordering in 3 taps.
-- Three-layer tokens in `app/globals.css`: **primitives** (forest, sage, leaf, mustard, blush, olive, cream) → **semantic** Tailwind colours → **component** utilities (`btn`, `btn-primary`, `btn-accent`, `btn-ghost`, `btn-danger`, `card`, `field`, `label`). Use the semantic names in components; no raw hex.
-  - `mist` page background · `card` panels · `surface` inputs/chips · `ink` text (also the cream pill) · `muted` secondary text · `brand` leaf-green action/selection · `lime` mustard highlight · `blush`, `olive` tiles · `leaf` success · `alert` errors.
-- Fonts: Oswald for display headings (`h1`, `h2`, `.display`), DM Sans for body.
+- The look copies the user's reference coffee-app mockup: flat dark-green screens, white pill CTAs, solid leaf-green selected pills, mustard promo card, blush/olive product tiles, floating pill bottom nav (`components/BottomNav.tsx`), full-screen product detail (`components/ProductSheet.tsx`), line icons in `components/icons.tsx`.
+- Three-layer tokens in `app/globals.css`: **primitives** (forest, sage, leaf, mustard, blush, olive, periwinkle, white — sampled from the mockup) → **semantic** Tailwind colours → **component** utilities (`btn`, `btn-primary`, `btn-accent`, `btn-ghost`, `btn-danger`, `card`, `field`, `label`). Use the semantic names in components; no raw hex.
+  - `mist` page background · `card` panels · `surface` inputs/chips · `ink` text (also the cream pill) · `muted` secondary text · `brand` leaf-green action/selection · `lime` mustard highlight · `blush`, `olive` tiles · `sky` iced-category circle · `gold` faded promo type · `leaf` success · `alert` errors.
+- Fonts: Anton for display headings (`h1`, `h2`, `.display`), DM Sans for body. Inside cards, unselected chips use `bg-surface` so they stand out from `bg-card`.
 - Tailwind 4: custom classes that `@apply` each other must be declared with `@utility`, not plain classes.
 
 ## Working conventions
