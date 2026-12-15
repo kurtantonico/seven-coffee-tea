@@ -1,0 +1,39 @@
+import "server-only";
+import { createAdminSupabase } from "./supabase/admin";
+import type { Fulfilment, OrderStatus } from "./types";
+
+export type TrackedOrder = {
+  orderId: string; code: string; status: OrderStatus; fulfilment: Fulfilment; pickupAt: string | null;
+  total: number; amountPaid: number; balance: number; minDown: number; rejectReason: string | null;
+  cancelReason: string | null; createdAt: string;
+  items: { name: string; size: string; qty: number; lineTotal: number; addons: string[] }[];
+};
+
+export async function getTrackedOrder(token: string): Promise<TrackedOrder | null> {
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) return null;
+  const db = createAdminSupabase();
+  const { data: o } = await db.from("orders")
+    .select("id, code, status, fulfilment, pickup_at, total, amount_paid, cancel_reason, created_at, order_items(product_name, size_name, qty, line_total, created_at, order_item_addons(name)), payments(status, reject_reason, created_at)")
+    .eq("tracking_token", token).maybeSingle();
+  if (!o) return null;
+  const { data: s } = await db.from("settings").select("min_down_percent").eq("id", 1).single();
+  const latest = [...(o.payments ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  return {
+    orderId: o.id, code: o.code, status: o.status, fulfilment: o.fulfilment, pickupAt: o.pickup_at,
+    total: o.total, amountPaid: o.amount_paid, balance: o.total - o.amount_paid,
+    minDown: Math.max(0, Math.ceil((o.total * (s?.min_down_percent ?? 50)) / 100) - o.amount_paid),
+    rejectReason: o.status === "awaiting_payment" && latest?.status === "rejected" ? latest.reject_reason : null,
+    cancelReason: o.cancel_reason, createdAt: o.created_at,
+    items: [...o.order_items].sort((a, b) => a.created_at.localeCompare(b.created_at)).map((i) => ({
+      name: i.product_name, size: i.size_name, qty: i.qty, lineTotal: i.line_total,
+      addons: i.order_item_addons.map((a: { name: string }) => a.name),
+    })),
+  };
+}
+
+/** The customer-facing view: everything except the internal order id. */
+export function publicView(o: TrackedOrder): Omit<TrackedOrder, "orderId"> {
+  const { orderId, ...rest } = o;
+  void orderId;
+  return rest;
+}

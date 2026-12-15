@@ -1,0 +1,127 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Peso } from "@/components/Peso";
+import { STATUS_LABEL, StatusBadge } from "@/components/StatusBadge";
+import { validateProofFile } from "@/lib/proof";
+import type { TrackedOrder } from "@/lib/tracking";
+import type { OrderStatus } from "@/lib/types";
+
+type View = Omit<TrackedOrder, "orderId">;
+
+const PICKUP_STEPS: OrderStatus[] = ["received", "preparing", "ready", "picked_up"];
+const DELIVERY_STEPS: OrderStatus[] = ["received", "preparing", "ready", "out_for_delivery", "delivered"];
+const TIME = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+export function TrackClient({ token, initial, uploadFailed }: { token: string; initial: View; uploadFailed: boolean }) {
+  const [order, setOrder] = useState(initial);
+  const done = ["picked_up", "delivered", "cancelled"].includes(order.status);
+
+  useEffect(() => {
+    if (done) return;
+    const id = setInterval(async () => {
+      const res = await fetch(`/api/track/${token}`, { cache: "no-store" });
+      if (res.ok) setOrder(await res.json());
+    }, 3000);
+    return () => clearInterval(id);
+  }, [token, done]);
+
+  const steps = order.fulfilment === "delivery" ? DELIVERY_STEPS : PICKUP_STEPS;
+  const at = steps.indexOf(order.status);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="card flex flex-col gap-2">
+        <p className="text-sm text-roast">Order code — show this at the counter</p>
+        <p className="text-3xl font-black tracking-wide">{order.code}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge status={order.status} />
+          {order.pickupAt && <span className="text-sm text-roast">{order.fulfilment === "pickup" ? "Pickup" : "Delivery"}: {TIME.format(new Date(order.pickupAt))}</span>}
+        </div>
+      </div>
+
+      {order.status === "awaiting_verification" && (
+        <p className="card text-sm">We got your GCash screenshot. The cashier is checking it — this page updates by itself.</p>
+      )}
+      {order.status === "cancelled" && (
+        <p className="card text-sm text-alert">This order was cancelled.{order.cancelReason ? ` Reason: ${order.cancelReason}` : ""}</p>
+      )}
+
+      {at >= 0 && (
+        <ol className="card flex flex-col gap-3" aria-label="Order progress">
+          {steps.map((s, i) => (
+            <li key={s} className="flex items-center gap-3">
+              <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${i <= at ? "bg-leaf text-white" : "bg-espresso/10 text-roast"}`}>
+                {i < at ? "✓" : i + 1}
+              </span>
+              <span className={i === at ? "font-bold" : i < at ? "" : "text-roast"}>{STATUS_LABEL[s]}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {order.status === "awaiting_payment" && (
+        <ReUpload token={token} order={order} reason={order.rejectReason ?? (uploadFailed ? "Your screenshot did not upload. Please try again." : null)}
+          onDone={async () => { const r = await fetch(`/api/track/${token}`, { cache: "no-store" }); if (r.ok) setOrder(await r.json()); }} />
+      )}
+
+      <div className="card flex flex-col gap-2">
+        {order.items.map((i, k) => (
+          <div key={k} className="flex justify-between gap-3 text-sm">
+            <span>{i.qty} × {i.name} ({i.size}){i.addons.length > 0 && ` + ${i.addons.join(", ")}`}</span>
+            <Peso value={i.lineTotal} />
+          </div>
+        ))}
+        <div className="flex justify-between border-t border-espresso/10 pt-2 font-bold"><span>Total</span><Peso value={order.total} /></div>
+        <div className="flex justify-between text-sm"><span>Paid</span><Peso value={order.amountPaid} /></div>
+        {order.balance > 0 && !["cancelled", "awaiting_verification"].includes(order.status) && (
+          <div className="flex justify-between text-sm font-semibold text-alert"><span>Balance due</span><Peso value={order.balance} /></div>
+        )}
+      </div>
+      <p className="text-center text-xs text-roast">Keep this page open or bookmark it to follow your order.</p>
+    </div>
+  );
+}
+
+function ReUpload({ token, order, reason, onDone }: { token: string; order: View; reason: string | null; onDone: () => void }) {
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [amount, setAmount] = useState<"full" | "min">("full");
+  return (
+    <form className="card flex flex-col gap-3" onSubmit={async (e) => {
+      e.preventDefault();
+      const form = new FormData(e.currentTarget);
+      const bad = validateProofFile(form.get("proof") as File | null);
+      if (bad) return setError(bad);
+      setBusy(true); setError(null);
+      const res = await fetch(`/api/track/${token}`, { method: "POST", body: form });
+      setBusy(false);
+      if (!res.ok) return setError((await res.json()).error ?? "Upload failed. Please try again.");
+      onDone();
+    }}>
+      <h2 className="font-bold">Send your GCash payment</h2>
+      {reason && <p role="alert" className="rounded-lg bg-alert/10 p-3 text-sm text-alert">{reason}</p>}
+      <input type="hidden" name="amount" value={amount} />
+      {order.minDown < order.balance && (
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" aria-pressed={amount === "full"} onClick={() => setAmount("full")} className={`btn flex-col gap-0 border ${amount === "full" ? "border-caramel bg-caramel/20" : "border-espresso/15 bg-white"}`}>
+            <span>Full</span><Peso value={order.balance} className="text-sm font-normal" />
+          </button>
+          <button type="button" aria-pressed={amount === "min"} onClick={() => setAmount("min")} className={`btn flex-col gap-0 border ${amount === "min" ? "border-caramel bg-caramel/20" : "border-espresso/15 bg-white"}`}>
+            <span>Down payment</span><Peso value={order.minDown} className="text-sm font-normal" />
+          </button>
+        </div>
+      )}
+      <div>
+        <label className="label" htmlFor="reference">GCash reference no. (optional)</label>
+        <input id="reference" name="reference" className="field" maxLength={40} />
+      </div>
+      <div>
+        <label className="label" htmlFor="proof">Payment screenshot</label>
+        <input id="proof" name="proof" type="file" accept="image/jpeg,image/png,image/webp" className="field py-2" required />
+      </div>
+      {error && <p role="alert" className="text-sm font-medium text-alert">{error}</p>}
+      <button className="btn-primary" disabled={busy}>{busy ? "Uploading…" : "Upload screenshot"}</button>
+    </form>
+  );
+}

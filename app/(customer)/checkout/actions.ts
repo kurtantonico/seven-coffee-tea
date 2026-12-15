@@ -1,0 +1,90 @@
+"use server";
+
+import { z } from "zod";
+import { createAdminSupabase } from "@/lib/supabase/admin";
+import { submitProof } from "@/lib/proof-server";
+import { cupCount, isBulk, validateCups, validatePickupTime } from "@/lib/rules";
+import { manilaInstant } from "@/lib/slots";
+
+export type CheckoutResult = { error?: string; trackingToken?: string; redirectUrl?: string };
+
+const lineSchema = z.object({
+  productId: z.string().uuid(), sizeId: z.string().uuid(), addonIds: z.array(z.string().uuid()).max(10),
+  qty: z.number().int().min(1).max(30),
+});
+
+const inputSchema = z.object({
+  fulfilment: z.enum(["pickup", "delivery"]),
+  when: z.enum(["asap", "later"]),
+  day: z.string().optional(),
+  time: z.string().optional(),
+  address: z.string().trim().max(300).optional(),
+  name: z.string().trim().min(1, "Enter your name.").max(80),
+  phone: z.string().trim().regex(/^(09|\+639)\d{9}$/, "Enter a mobile number like 09171234567."),
+  lines: z.array(lineSchema).min(1, "Add at least one drink."),
+  payPath: z.enum(["qr", "gateway"]),
+  payAmount: z.enum(["full", "min"]),
+  reference: z.string().trim().max(40).optional(),
+  privacy: z.literal("yes", { message: "Please tick the privacy notice to continue." }),
+});
+
+export async function placeOnlineOrder(_prev: CheckoutResult, form: FormData): Promise<CheckoutResult> {
+  let lines: unknown;
+  try {
+    lines = JSON.parse(String(form.get("lines") ?? "[]"));
+  } catch {
+    return { error: "Your cart could not be read. Please add your drinks again." };
+  }
+  const parsed = inputSchema.safeParse({
+    fulfilment: form.get("fulfilment"), when: form.get("when"), day: form.get("day") ?? undefined,
+    time: form.get("time") ?? undefined, address: form.get("address") ?? undefined, name: form.get("name"),
+    phone: form.get("phone"), lines, payPath: form.get("payPath"), payAmount: form.get("payAmount") ?? "full",
+    reference: form.get("reference") ?? undefined, privacy: form.get("privacy"),
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const p = parsed.data;
+
+  // Friendly checks first; the database repeats every one of them.
+  const cups = cupCount(p.lines);
+  const cupError = validateCups(cups);
+  if (cupError) return { error: cupError };
+  if (p.fulfilment === "delivery" && !p.address) return { error: "Enter a delivery address." };
+  let pickupAt: Date | null = null;
+  if (p.when === "later") {
+    if (!p.day || !p.time) return { error: "Choose a day and time." };
+    pickupAt = manilaInstant(p.day, p.time);
+    const timeError = validatePickupTime(pickupAt, new Date(), isBulk(cups));
+    if (timeError) return { error: timeError };
+  } else if (isBulk(cups)) {
+    return { error: "Bulk orders must be scheduled at least 2 hours ahead." };
+  }
+  const proof = form.get("proof");
+  const file = proof instanceof File && proof.size > 0 ? proof : null;
+  if (p.payPath === "qr" && !file) return { error: "Please attach a screenshot of your GCash payment." };
+
+  const db = createAdminSupabase();
+  const { data, error } = await db.rpc("place_online_order", {
+    p: {
+      fulfilment: p.fulfilment,
+      pickup_at: pickupAt?.toISOString() ?? "",
+      address: p.fulfilment === "delivery" ? p.address : "",
+      customer_name: p.name,
+      customer_phone: p.phone,
+      items: p.lines.map((l) => ({ size_id: l.sizeId, addon_ids: l.addonIds, qty: l.qty })),
+    },
+  });
+  if (error) return { error: error.message };
+  const order = data as { order_id: string; tracking_token: string; total: number; min_down: number };
+  const amount = p.payAmount === "min" ? order.min_down : order.total;
+
+  if (p.payPath === "gateway") {
+    const { startGatewayCheckout } = await import("@/lib/gateway-server");
+    return startGatewayCheckout(order.order_id, order.tracking_token, amount);
+  }
+
+  const proofError = await submitProof({
+    orderId: order.order_id, token: order.tracking_token, file, amount, reference: p.reference ?? "",
+  });
+  // The order exists either way; the tracking page lets the customer try the upload again.
+  return proofError ? { trackingToken: order.tracking_token, error: proofError } : { trackingToken: order.tracking_token };
+}
