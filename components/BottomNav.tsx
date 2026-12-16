@@ -35,7 +35,7 @@ export function BottomNav() {
   ];
   const right = [
     { href: "/orders", label: "Orders", Icon: ReceiptIcon, on: path === "/orders" || path.startsWith("/track") },
-    { href: "/account", label: "Profile", Icon: UserIcon, on: path === "/account" },
+    { href: "/account", label: "Profile", Icon: UserIcon, on: path === "/account" || path === "/login" || path === "/signup" },
   ];
   const item = ({ href, label, Icon, on }: (typeof left)[number]) => (
     <Link key={label} href={href} aria-current={on ? "page" : undefined}

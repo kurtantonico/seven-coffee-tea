@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { BottomNav } from "@/components/BottomNav";
 import { ArrowLeftIcon } from "@/components/icons";
 import { SocialButtons } from "@/components/SocialButtons";
 import { roleHome, safeNext } from "@/lib/staff";
@@ -24,22 +25,19 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     : error === "idle" ? "You were signed out because the screen was left idle."
     : error === "provider" ? `${p ? p[0].toUpperCase() + p.slice(1) : "That"} sign-in isn't available yet. Use email instead.` : undefined;
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-8 pt-5">
-      <Link href="/" aria-label="Back to menu"
-        className="press flex h-14 w-14 items-center justify-center rounded-full bg-card text-ink">
-        <ArrowLeftIcon className="h-6 w-6" />
-      </Link>
-      <div className="flex flex-1 flex-col justify-center gap-5 py-6">
-        <div>
-          <span aria-hidden className="display mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blush text-4xl text-mist">7</span>
-          <h1 className="text-[44px]">Sign in</h1>
-          <p className="mt-1 text-sm text-muted">Save your details so delivery is one tap next time.</p>
+    <>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pb-32 pt-5">
+        <div className="flex items-center gap-3">
+          <Link href="/" aria-label="Back to menu" className="press flex h-11 w-11 items-center justify-center rounded-full bg-card"><ArrowLeftIcon /></Link>
+          <h1 className="text-3xl">Sign in</h1>
         </div>
+        <p className="text-sm text-muted">Save your details so delivery is one tap next time.</p>
         <SocialButtons next={next} divider="or" />
         <LoginForm notice={notice} next={next} />
         <p className="text-center text-sm text-muted">New here? <Link href={`/signup?next=${encodeURIComponent(next)}`} className="font-semibold text-ink">Create an account</Link></p>
         <p className="text-center text-xs text-muted">Ordering without an account works too — <Link href="/" className="underline">keep browsing</Link>.</p>
-      </div>
-    </main>
+      </main>
+      <BottomNav />
+    </>
   );
 }
