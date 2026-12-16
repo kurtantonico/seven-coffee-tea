@@ -56,7 +56,7 @@ export function BottomNav() {
           <div className="flex flex-1 items-center rounded-r-[34px] bg-ink pr-2">{right.map(item)}</div>
         </div>
         <Link ref={fabRef} href="/cart" aria-label={`Basket${cups ? `, ${cups} items` : ""}`} aria-current={path === "/cart" ? "page" : undefined}
-          className="press absolute -top-7 left-1/2 flex h-16 w-16 -translate-x-1/2 items-center justify-center rounded-full bg-lime text-mist shadow-lg shadow-lime/40">
+          className="press absolute -top-7 left-1/2 flex h-16 w-16 -translate-x-1/2 items-center justify-center rounded-full bg-leaf text-mist shadow-lg shadow-leaf/40">
           <BasketIcon className="h-6 w-6" />
           {cups > 0 && (
             <span ref={badgeRef} className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-xs font-bold text-mist ring-2 ring-mist">{cups}</span>
