@@ -39,7 +39,8 @@
 @theme inline {
   --color-mist: var(--oat-50);         /* page background; light text on dark */
   --color-card: var(--cream-100);        /* cards, search, chips */
-  --color-surface: var(--cream-200);    /* inputs, raised controls */
+  --color-surface: var(--cream-200);    /* raised controls, placeholders */
+  --color-field: var(--white);          /* anything you type into: fields, search, pickers */
   --color-ink: var(--charcoal-900);    /* text, bottom nav, dark pills, cart sheet */
   --color-muted: var(--slate-500);      /* secondary text */
   --color-brand: var(--teal-900);      /* selection and primary actions: chosen pill, radio, main buttons */
@@ -58,6 +59,9 @@
   --font-sans: var(--font-jakarta);
   --font-display: var(--font-jakarta);
 }
+
+/* Light only: stops phones in night mode from darkening or recolouring the page. */
+:root { color-scheme: light only; }
 
 body {
   color: var(--charcoal-900);
@@ -93,7 +97,9 @@ body {
 @utility btn-ghost { @apply btn bg-card text-ink; }
 @utility btn-danger { @apply btn bg-alert text-mist; }
 @utility card { @apply rounded-[28px] bg-card p-4; }
-@utility field { @apply min-h-12 w-full rounded-2xl bg-card px-4 text-base text-ink outline-none placeholder:text-muted/60 focus:border-brand focus:ring-4 focus:ring-brand/20; }
+@utility field { @apply min-h-12 w-full rounded-2xl bg-field px-4 text-base text-ink shadow-[0_0_0_1px_rgb(17_22_22/0.08)] outline-none placeholder:text-muted/60 focus:ring-4 focus:ring-brand/20; }
+/* White input look for custom field shells (search bars, the address box, filters). */
+@utility field-shell { @apply bg-field shadow-[0_0_0_1px_rgb(17_22_22/0.08)]; }
 @utility label { @apply mb-1 block text-sm font-medium text-muted; }
 
 /* ---------- Motion ---------- */

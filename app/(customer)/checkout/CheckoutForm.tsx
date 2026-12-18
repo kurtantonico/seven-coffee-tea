@@ -199,7 +199,7 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
             )}
             {outside && <p role="alert" className="swap-in rounded-xl bg-alert/10 p-3 text-sm text-alert">That address is outside our delivery area (within {settings.deliveryMaxKm} km of the shop). Pickup is still open.</p>}
             <input name="address_details" placeholder="Unit, floor, gate or landmark (optional)" maxLength={120} defaultValue={profile?.address && !saved ? profile.address : ""}
-              className="h-11 rounded-xl bg-surface px-3 text-sm outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-brand/40" />
+              className="h-11 rounded-xl field-shell px-3 text-sm outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-brand/40" />
             {place && <>
               <input type="hidden" name="lat" value={place.lat} /><input type="hidden" name="lng" value={place.lng} />
               <input type="hidden" name="address" value={[place.title, place.subtitle].filter(Boolean).join(", ")} />
@@ -225,10 +225,10 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
         <p className="flex items-center gap-2 text-sm font-semibold"><span className="text-brand"><UserIcon className="h-4 w-4" /></span>Your details</p>
         <div className="grid grid-cols-2 gap-2">
           <input name="name" aria-label="Name" placeholder="Name" defaultValue={profile?.name} autoComplete="name" required maxLength={80}
-            className="h-11 rounded-xl bg-surface px-3 text-sm outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-brand/40" />
+            className="h-11 rounded-xl field-shell px-3 text-sm outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-brand/40" />
           <input name="phone" aria-label="Mobile number" type="tel" defaultValue={profile?.phone} inputMode="tel" autoComplete="tel" required placeholder="09XX XXX XXXX"
             pattern="(09|\+639)\d{9}" title="09XXXXXXXXX or +639XXXXXXXXX"
-            className="h-11 rounded-xl bg-surface px-3 text-sm outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-brand/40" />
+            className="h-11 rounded-xl field-shell px-3 text-sm outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-brand/40" />
         </div>
       </section>
 
@@ -285,7 +285,7 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
             </label>
             <div className="p-4 pt-3">
               <input name="reference" inputMode="numeric" maxLength={40} placeholder="GCash reference no. (optional)" aria-label="GCash reference number"
-                className="h-11 w-full rounded-xl bg-surface px-3 text-sm outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-brand/40" />
+                className="h-11 w-full rounded-xl field-shell px-3 text-sm outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-brand/40" />
             </div>
           </>
         )}

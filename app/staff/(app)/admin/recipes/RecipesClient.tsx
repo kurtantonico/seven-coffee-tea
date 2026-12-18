@@ -54,7 +54,7 @@ export function RecipesClient({ drinks, supplies, amounts }: { drinks: Drink[]; 
                       <td key={s.id} className="px-1">
                         <input inputMode="decimal" value={val(k)} onChange={(e) => setDraft({ ...draft, [k]: e.target.value.replace(/[^\d.]/g, "") })}
                           aria-label={`${sup.name} for ${drink.name} ${s.name}`}
-                          className={`h-11 w-full rounded-xl px-3 text-right tabular-nums outline-none transition-colors duration-200 focus:ring-4 focus:ring-brand/20 ${dirty ? "bg-olive" : "bg-mist"}`} />
+                          className={`h-11 w-full rounded-xl px-3 text-right tabular-nums outline-none transition-colors duration-200 focus:ring-4 focus:ring-brand/20 ${dirty ? "bg-olive" : "field-shell"}`} />
                       </td>
                     );
                   })}

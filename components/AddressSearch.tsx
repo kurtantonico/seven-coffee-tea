@@ -50,7 +50,7 @@ export function AddressSearch({ place, onPick }: { place: Place | null; onPick: 
 
   return (
     <div className="relative">
-      <div className="flex items-center gap-2 rounded-xl bg-surface px-3 focus-within:ring-2 focus-within:ring-brand/40">
+      <div className="flex items-center gap-2 rounded-xl field-shell px-3 focus-within:ring-2 focus-within:ring-brand/40">
         <SearchIcon className="h-4 w-4 shrink-0 text-muted" />
         <input value={text} role="combobox" aria-expanded={open && items.length > 0} aria-controls={listId} aria-autocomplete="list"
           aria-activedescendant={open && items[active] ? `${listId}-${active}` : undefined} aria-label="Search your delivery address"

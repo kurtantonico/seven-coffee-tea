@@ -81,7 +81,7 @@ export function MenuClient({ menu, open, greeting, name, initial }: {
         </Link>
       </header>
 
-      <label className="rise mb-5 flex h-14 items-center gap-3 rounded-full bg-card px-5" style={d(40)}>
+      <label className="rise mb-5 flex h-14 items-center gap-3 rounded-full field-shell px-5" style={d(40)}>
         <SearchIcon className="h-5 w-5 shrink-0 text-muted" />
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search…" aria-label="Search the menu"
           className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted" />
