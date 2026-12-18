@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { authErrorMessage, signUpOutcome } from "@/lib/auth-messages";
+import { finishSignIn } from "@/lib/after-sign-in";
+import { authErrorMessage, parseEmailCode, signUpOutcome } from "@/lib/auth-messages";
 import { siteUrl as site } from "@/lib/site";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { resolveSignIn, roleHome, safeNext } from "@/lib/staff";
@@ -64,6 +65,18 @@ export async function resendConfirmation(_prev: LoginState, form: FormData): Pro
   const { error } = await supabase.auth.resend({ type: "signup", email: email.data, options: { emailRedirectTo: await confirmUrl() } });
   if (error) return { error: authErrorMessage(error.code, error.message), email: email.data };
   return { notice: "resent", email: email.data };
+}
+
+/** The 6-digit code from the confirmation email: confirms and signs in without opening the link. */
+export async function verifyEmailCode(_prev: LoginState, form: FormData): Promise<LoginState> {
+  const email = z.string().trim().toLowerCase().email().safeParse(form.get("email"));
+  const code = parseEmailCode(String(form.get("code") ?? ""));
+  if (!email.success) return { error: "Enter a valid email address." };
+  if (!code) return { error: "Enter the code from the email.", email: email.data };
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.auth.verifyOtp({ email: email.data, token: code, type: "email" });
+  if (error || !data.user) return { error: authErrorMessage(error?.code, "That code is wrong or has expired. Tap Resend email for a new one."), email: email.data };
+  redirect(await finishSignIn(supabase, data.user, safeNext(String(form.get("next") ?? "/account"))));
 }
 
 const PROVIDERS = ["google", "facebook", "apple"] as const;

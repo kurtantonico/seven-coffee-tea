@@ -6,6 +6,7 @@ const MESSAGES: Record<string, string> = {
   email_exists: "That email already has an account. Sign in instead.",
   email_address_invalid: "That email address can't receive mail. Check it and try again.",
   email_address_not_authorized: "We can't send email to that address yet. Try another email or sign in with Google.",
+  otp_expired: "That code has expired or is wrong. Tap Resend email for a new one.",
   weak_password: "Choose a stronger password (8+ characters, not a common one).",
 };
 
@@ -24,4 +25,10 @@ export function signUpOutcome(user: { identities?: unknown[] | null } | null, ha
   if (hasSession) return "signed_in";
   if (user && Array.isArray(user.identities) && user.identities.length === 0) return "exists";
   return "confirm";
+}
+
+/** The code in the confirmation email (Supabase sends 6 to 8 digits). */
+export function parseEmailCode(raw: string): string | null {
+  const code = raw.replace(/\s+/g, "");
+  return /^\d{6,8}$/.test(code) ? code : null;
 }

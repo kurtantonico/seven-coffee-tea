@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { EmailCode } from "@/app/signup/EmailCode";
 import { ResendEmail } from "@/app/signup/ResendEmail";
 import { signIn, type LoginState } from "./actions";
 
@@ -19,7 +20,7 @@ export function LoginForm({ notice, next }: { notice?: string; next: string }) {
       {state.error && <p role="alert" className="text-sm font-medium text-alert">{state.error}</p>}
       <button className="btn-primary" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</button>
     </form>
-    {state.email && <ResendEmail key={state.email} email={state.email} />}
+    {state.email && <div key={state.email} className="flex flex-col gap-2"><EmailCode email={state.email} next={next} /><ResendEmail email={state.email} /></div>}
     </>
   );
 }

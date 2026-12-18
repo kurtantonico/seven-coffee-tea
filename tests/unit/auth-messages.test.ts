@@ -21,3 +21,15 @@ describe("auth messages", () => {
     expect(signUpOutcome({ identities: [{}] }, true)).toBe("signed_in");
   });
 });
+
+import { parseEmailCode } from "@/lib/auth-messages";
+describe("email code", () => {
+  it("accepts the 6–8 digit code from the email, ignoring spaces", () => {
+    expect(parseEmailCode(" 123 456 ")).toBe("123456");
+    expect(parseEmailCode("12345678")).toBe("12345678");
+  });
+  it("refuses anything else", () => {
+    expect(parseEmailCode("12345")).toBeNull();
+    expect(parseEmailCode("abc123")).toBeNull();
+  });
+});
