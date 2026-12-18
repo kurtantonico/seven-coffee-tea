@@ -6,6 +6,7 @@ import { AdStrip } from "@/components/AdStrip";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { SearchIcon } from "@/components/icons";
 import { NotificationBell } from "@/components/NotificationBell";
+import { ProfileBadge } from "@/components/ProfileArt";
 import { ProductSheet } from "@/components/ProductSheet";
 import { ProductTile, quickItem } from "@/components/ProductTile";
 import { Welcome, WELCOMED_KEY } from "@/components/Welcome";
@@ -75,8 +76,8 @@ export function MenuClient({ menu, open, greeting, name, initial }: {
           </p>
         </div>
         <NotificationBell />
-        <Link href="/account" aria-label="Profile" className="press flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-peach text-xl font-bold">
-          {initial}
+        <Link href="/account" aria-label="Profile" className="press flex h-14 w-14 shrink-0 rounded-full shadow-md shadow-pine/25">
+          <ProfileBadge initial={initial} />
         </Link>
       </header>
 

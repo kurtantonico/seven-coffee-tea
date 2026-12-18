@@ -9,7 +9,7 @@ const STRAW = "M894 114 L952 126 L911 316 L852 311 Z";
 const SEVEN = "M471 646 H1084 V761 L800 1411 H608 L882 790 H628 V914 H471 Z";
 
 // One small mark per 120px tile (scaled from the logo's 720×1320 box), tilted, very faint.
-const TILE = `url("data:image/svg+xml,${encodeURIComponent(
+export const TILE = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><g fill='white' opacity='0.07' transform='rotate(-14 60 60) translate(49 38) scale(0.0303) translate(-420 -100)'>` +
   `<path d='${LID_TOP}'/><path d='${LID}'/><path d='${STRAW}'/><path d='${SEVEN}'/></g></svg>`)}")`;
 
@@ -47,5 +47,15 @@ export function ProfileArt({ children }: { children: React.ReactNode }) {
       </svg>
       {children}
     </section>
+  );
+}
+
+/** The small version for the Home header: teal circle, faint drifting mark, white initial. */
+export function ProfileBadge({ initial }: { initial: string }) {
+  return (
+    <span className="relative isolate flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-pine text-xl font-bold text-mist">
+      <span aria-hidden className="art-drift absolute -inset-[120px] -z-10" style={{ backgroundImage: TILE, backgroundSize: "60px 60px" }} />
+      {initial}
+    </span>
   );
 }
