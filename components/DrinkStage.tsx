@@ -31,14 +31,19 @@ export function squash(el: HTMLElement | null, strength: "soft" | "land") {
  * The drink photo in the options sheet. The cup springs to the picked size, and add-ons that
  * were added shower into the cup, then sit in a little stack on the photo.
  */
-export function DrinkStage({ src, name, category, tile, scale, stack, showers, cupRef, squashRef, children }: {
-  src: string | null; name: string; category?: string; tile: string; scale: number; stack: StackItem[]; showers: ShowerRun[];
+export function DrinkStage({ src, name, word, category, tile, scale, stack, showers, cupRef, squashRef, children }: {
+  src: string | null; name: string; word: string; category?: string; tile: string; scale: number; stack: StackItem[]; showers: ShowerRun[];
   cupRef: React.RefObject<HTMLDivElement | null>; squashRef: React.RefObject<HTMLDivElement | null>;
   children?: React.ReactNode;
 }) {
   const added = stack.filter((s) => !s.leaving).map((s) => s.addon.name);
   return (
     <div className={`relative flex h-60 items-end justify-center overflow-hidden pb-3 ${tile}`}>
+      {/* The drink's first word, huge and soft white behind the cup, sliding in from both sides. */}
+      <div aria-hidden className="display pointer-events-none absolute inset-0 select-none overflow-hidden pt-2 text-[128px] font-extrabold leading-[0.82] tracking-[-0.04em] text-mist/55">
+        <div className="stage-word -ml-3 whitespace-nowrap">{word}</div>
+        <div className="stage-word -ml-12 whitespace-nowrap" style={{ "--d": "70ms", "--from": "24px" } as React.CSSProperties}>{word}</div>
+      </div>
       <div ref={cupRef} className="drink-cup" style={{ "--cup": scale } as React.CSSProperties}>
         <div ref={squashRef} className="drink-squash">
           <DrinkImage src={src} name={name} category={category} className="h-44 w-auto" />

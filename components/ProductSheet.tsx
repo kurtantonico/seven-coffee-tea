@@ -98,7 +98,7 @@ export function ProductSheet({ product, addons, tile = "bg-brand", category, onA
       )}>
       {(close) => (
         <>
-          <DrinkStage src={product.imageUrl} name={product.name} category={category} tile={tile}
+          <DrinkStage src={product.imageUrl} name={product.name} word={product.name.split(" ")[0]} category={category} tile={tile}
             scale={sizeScale(Math.max(0, sizeIndex), product.sizes.length)} stack={stack} showers={showers} cupRef={cupRef} squashRef={squashRef}>
             <button type="button" onClick={close} aria-label="Close"
               className="press absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-mist/90 text-ink">
