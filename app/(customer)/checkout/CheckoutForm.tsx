@@ -214,7 +214,7 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
           </div>
         ) : (
           <div key="when" className="swap-in">
-            <Row icon={<ClockIcon />} title={whenText} sub={!open ? "We're closed now — pick a time for our next opening" : bulk ? `Bulk order: at least ${settings.bulkLeadHours} hours ahead` : "Tap to schedule for later"}
+            <Row icon={<ClockIcon />} title={whenText} sub={!open ? "We're closed now. Pick a time for our next opening" : bulk ? `Bulk order: at least ${settings.bulkLeadHours} hours ahead` : "Tap to schedule for later"}
               onClick={() => setSheet("time")} />
           </div>
         )}
@@ -321,7 +321,7 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
               <Choice on={effectiveWhen === "asap"} disabled={!asapAllowed} onClick={() => setWhen("asap")}>As soon as possible</Choice>
               <Choice on={effectiveWhen === "later"} onClick={() => setWhen("later")}>Schedule</Choice>
             </div>
-            {!asapAllowed && <p className="text-xs text-muted">{!open ? "We're closed right now — you can schedule for our next opening." : `Bulk orders must be scheduled at least ${settings.bulkLeadHours} hours ahead.`}</p>}
+            {!asapAllowed && <p className="text-xs text-muted">{!open ? "We're closed right now. You can schedule for our next opening." : `Bulk orders must be scheduled at least ${settings.bulkLeadHours} hours ahead.`}</p>}
             {effectiveWhen === "later" && (
               <>
                 <div>
@@ -335,7 +335,7 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
                   <div className="grid grid-cols-4 gap-2">
                     {slots.map((t) => <Choice key={t.value} on={effTime === t.value} onClick={() => setTime(t.value)} small>{t.label}</Choice>)}
                   </div>
-                  {slots.length === 0 && <p className="text-xs text-muted">No more pickup times today — pick another day.</p>}
+                  {slots.length === 0 && <p className="text-xs text-muted">No more pickup times today. Pick another day.</p>}
                 </div>
               </>
             )}

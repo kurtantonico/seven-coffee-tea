@@ -16,7 +16,7 @@ export function AdStrip({ menu, open, onCategory, onProduct }: {
   const find = (name: string) => all.find((p) => p.name === name);
   const ads = [
     { title: "New: Refreshers", body: "Watermelon Lemonade, berries & more", tone: "bg-blush", drink: find("Watermelon Lemonade"), go: () => onCategory("Refreshers") },
-    { title: "Barista's pick", body: "Salty Cream Matcha — creamy and bright", tone: "bg-lavender", drink: find("Salty Cream Matcha"), go: () => { const p = find("Salty Cream Matcha"); if (p) onProduct(p); } },
+    { title: "Barista's pick", body: "Salty Cream Matcha, creamy and bright", tone: "bg-lavender", drink: find("Salty Cream Matcha"), go: () => { const p = find("Salty Cream Matcha"); if (p) onProduct(p); } },
     { title: "Bulk orders", body: "10–30 cups · book 2 hours ahead", tone: "bg-sky", drink: find("Caramel Macchiato"), go: () => onCategory("Coffee") },
     { title: open ? "Pay with GCash" : "Schedule ahead", body: open ? "Online checkout or scan the QR" : "Order now, pick up when we open", tone: "bg-peach", drink: find("Oreo Milo Lava"), go: () => onCategory("Frappe") },
   ];

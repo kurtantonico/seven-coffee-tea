@@ -32,7 +32,7 @@ export function VerifyClient({ proofs }: { proofs: PendingProof[] }) {
     const err = await decidePayment(p.id, accept, reason);
     if (err) { setLeaving((l) => l.filter((x) => x !== p.id)); haptic("error"); toast(err, "error"); return false; }
     haptic(accept ? "success" : "tap");
-    toast(accept ? `${p.code} accepted — sent to the queue` : `${p.code} rejected — the customer was told why`);
+    toast(accept ? `${p.code} accepted and sent to the queue` : `${p.code} rejected. The customer was told why`);
     return true;
   };
 
@@ -58,7 +58,7 @@ export function VerifyClient({ proofs }: { proofs: PendingProof[] }) {
                   <p className="truncate text-sm">{p.customer} · {p.phone}</p>
                   <p className="text-2xl font-bold"><Peso value={p.amount} /></p>
                   <p className="text-xs text-muted">of <Peso value={p.total - p.paid} /> due · {p.fulfilment}</p>
-                  <p className="truncate text-sm">Ref <span className="font-mono font-semibold">{p.reference ?? "—"}</span></p>
+                  <p className="truncate text-sm">Ref <span className="font-mono font-semibold">{p.reference ?? "none"}</span></p>
                   <div className="mt-auto flex gap-2 pt-2">
                     <button type="button" className="btn-ghost min-h-11 flex-1 bg-mist" onClick={() => setReject(p)}>Reject</button>
                     <button type="button" className="btn min-h-11 flex-1 bg-ink text-mist" onClick={() => decide(p, true)}>

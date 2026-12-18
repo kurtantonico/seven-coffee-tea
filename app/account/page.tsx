@@ -38,7 +38,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             </div>
           </div>
         </ProfileArt>
-        {welcome && <p className="rounded-2xl bg-peach p-3 text-sm text-ink">Add your mobile number and delivery address once — checkout will fill them in for you.</p>}
+        {welcome && <p className="rounded-2xl bg-peach p-3 text-sm text-ink">Add your mobile number and delivery address once, and checkout will fill them in for you.</p>}
         <ProfileForm name={me.fullName} phone={me.phone} address={me.address} next={welcome ? safeNext(next) : undefined} />
         <Link href="/orders" className="card flex items-center gap-3"><span className="text-brand"><ReceiptIcon /></span><span className="flex-1 font-medium">Your orders</span></Link>
         <form action={signOut}><button className="btn-ghost w-full">Sign out</button></form>

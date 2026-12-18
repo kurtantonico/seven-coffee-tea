@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { BottomSheet } from "@/components/BottomSheet";
 import { DrinkImage } from "@/components/DrinkImage";
-import { CloseIcon, PlusIcon } from "@/components/icons";
+import { CheckIcon, CloseIcon, PlusIcon } from "@/components/icons";
 import { PageTitle } from "@/components/staff/PageTitle";
 import { useToast } from "@/components/staff/Toast";
 import { formatPeso, pesosToCentavos } from "@/lib/money";
@@ -158,7 +158,7 @@ function ProductSheet({ p, categories, addons, onClose }: { p: AdminProduct | nu
                 return (
                   <button key={a.id} type="button" aria-pressed={on} onClick={() => setAddonIds((l) => (on ? l.filter((x) => x !== a.id) : [...l, a.id]))}
                     className={`chip press rounded-full px-3.5 py-2 text-sm font-semibold ${on ? "bg-ink text-mist" : "bg-card"} ${a.active ? "" : "opacity-50"}`}>
-                    {on ? "✓ " : "+ "}{a.name} · {formatPeso(a.price)}
+                    <span className="inline-flex items-center gap-1.5">{on ? <CheckIcon className="h-3.5 w-3.5" /> : <PlusIcon className="h-3.5 w-3.5" />}{a.name} · {formatPeso(a.price)}</span>
                   </button>
                 );
               })}

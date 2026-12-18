@@ -27,7 +27,7 @@ export function HeartButton({ id, name, className = "" }: { id: string; name: st
   return (
     <button ref={ref} type="button" aria-pressed={on} aria-label={on ? `Remove ${name} from favorites` : `Add ${name} to favorites`}
       onClick={(e) => { e.stopPropagation(); toggle(id); if (!on) pop(ref.current, 1.3); }}
-      className={`flex h-10 w-10 items-center justify-center rounded-full bg-mist shadow-sm transition-colors duration-200 ${on ? "text-lime" : "text-ink"} ${className}`}>
+      className={`flex h-10 w-10 items-center justify-center rounded-full bg-mist shadow-sm transition-colors duration-200 ${on ? "text-gold" : "text-ink"} ${className}`}>
       <HeartIcon filled={on} className="h-5 w-5" />
     </button>
   );

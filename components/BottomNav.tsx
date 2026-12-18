@@ -45,7 +45,7 @@ export function BottomNav() {
   );
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-3 z-40 flex justify-center px-3">
-      <div className="relative w-full max-w-md drop-shadow-[0_12px_24px_rgb(0_0_0/0.28)]">
+      <div className="relative w-full max-w-md drop-shadow-[var(--shadow-float)]">
         {/* Two stretchy halves and a fixed notch piece, so the curve never distorts with width. */}
         <div className="flex h-[68px]">
           <div className="flex flex-1 items-center rounded-l-[34px] bg-ink pl-2">{left.map(item)}</div>

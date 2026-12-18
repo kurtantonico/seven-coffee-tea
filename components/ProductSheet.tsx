@@ -147,7 +147,7 @@ function Section({ title, hint, required, children }: { title: string; hint: str
       <legend className="sr-only">{title}</legend>
       <div className="mb-1 flex items-center justify-between">
         <p className="font-semibold">{title}</p>
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${required ? "bg-lime text-mist" : "bg-card text-muted"}`}>
+        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${required ? "bg-lime text-ink" : "bg-card text-muted"}`}>
           {required ? `Required · ${hint}` : hint}
         </span>
       </div>

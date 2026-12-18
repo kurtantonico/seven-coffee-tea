@@ -76,7 +76,7 @@ export function CounterClient({ menu }: { menu: Menu }) {
             <span className="text-mist/70">{cups} {cups === 1 ? "cup" : "cups"}</span>
             <Peso value={subtotal} className="text-2xl font-bold" />
           </div>
-          <button className="btn mt-4 w-full bg-lime text-mist" disabled={!lines.length} onClick={() => setReview(true)}>Review order</button>
+          <button className="btn-primary mt-4 w-full" disabled={!lines.length} onClick={() => setReview(true)}>Review order</button>
         </div>
       </aside>
 

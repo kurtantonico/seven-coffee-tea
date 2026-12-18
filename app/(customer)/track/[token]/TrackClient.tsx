@@ -1,5 +1,7 @@
 "use client";
 
+import { CheckIcon } from "@/components/icons";
+
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import type { RouteInfo } from "@/lib/geo";
@@ -35,7 +37,7 @@ export function TrackClient({ token, initial, uploadFailed }: { token: string; i
   return (
     <div className="flex flex-col gap-4">
       <div className="card flex flex-col gap-2">
-        <p className="text-sm text-muted">Order code — show this at the counter</p>
+        <p className="text-sm text-muted">Order code: show this at the counter</p>
         <p className="text-3xl font-black tracking-wide">{order.code}</p>
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={order.status} />
@@ -50,7 +52,7 @@ export function TrackClient({ token, initial, uploadFailed }: { token: string; i
       )}
 
       {order.status === "awaiting_verification" && (
-        <p className="card text-sm">We got your GCash screenshot. The cashier is checking it — this page updates by itself.</p>
+        <p className="card text-sm">We got your GCash screenshot. The cashier is checking it, and this page updates by itself.</p>
       )}
       {order.status === "cancelled" && (
         <p className="card text-sm text-alert">This order was cancelled.{order.cancelReason ? ` Reason: ${order.cancelReason}` : ""}</p>
@@ -62,7 +64,7 @@ export function TrackClient({ token, initial, uploadFailed }: { token: string; i
             <li key={s} className="flex items-center gap-3">
               <span data-on={i <= at || undefined}
                 className={`step-dot relative flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${i <= at ? "bg-leaf text-mist" : "bg-ink/10 text-muted"}`}>
-                {i < at ? "✓" : i + 1}
+                {i < at ? <CheckIcon className="h-4 w-4" /> : i + 1}
                 {/* One ring pulse when the order becomes ready or is delivered (row 3). */}
                 {i === at && (s === "ready" || s === "delivered") && (
                   <span key={s} aria-hidden className="step-ring absolute inset-0 rounded-full bg-leaf" />

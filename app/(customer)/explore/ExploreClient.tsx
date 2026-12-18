@@ -64,7 +64,7 @@ export function ExploreClient({ menu, only, title = "Explore", empty }: {
           </div>
         </div>
       )}
-      {items.length === 0 && !(only && only.length === 0) && <p className="card mt-3 text-center text-sm text-muted">Nothing here — try another category.</p>}
+      {items.length === 0 && !(only && only.length === 0) && <p className="card mt-3 text-center text-sm text-muted">Nothing here yet. Try another category.</p>}
 
       {filters && (
         <BottomSheet title="Filter" onClose={() => setFilters(false)}

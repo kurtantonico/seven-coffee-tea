@@ -23,7 +23,7 @@ function changes(old: Record<string, unknown> | null, nu: Record<string, unknown
       .filter((k) => row[k] != null).slice(0, 3).map((k) => `${k}: ${String(row[k])}`).join(" · ");
   }
   return Object.keys(nu).filter((k) => !SKIP.has(k) && JSON.stringify(old[k]) !== JSON.stringify(nu[k]))
-    .slice(0, 4).map((k) => `${k}: ${String(old[k] ?? "—")} → ${String(nu[k] ?? "—")}`).join(" · ");
+    .slice(0, 4).map((k) => `${k}: ${String(old[k] ?? "none")} → ${String(nu[k] ?? "none")}`).join(" · ");
 }
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; who?: string; page?: string }> }) {

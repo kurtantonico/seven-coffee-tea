@@ -36,7 +36,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <SocialButtons next={next} divider="or" />
         <LoginForm notice={notice} next={next} />
         <p className="text-center text-sm text-muted">New here? <Link href={`/signup?next=${encodeURIComponent(next)}`} className="font-semibold text-ink">Create an account</Link></p>
-        <p className="text-center text-xs text-muted">Ordering without an account works too — <Link href="/" className="underline">keep browsing</Link>.</p>
+        <p className="text-center text-xs text-muted">Ordering without an account works too. <Link href="/" className="underline">Keep browsing</Link>.</p>
       </main>
       <BottomNav />
     </>

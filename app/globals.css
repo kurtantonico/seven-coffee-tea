@@ -3,7 +3,8 @@
 /* ---------- Layer 1: primitives (the Seven brand palette, anchored on Deep Café Teal) ---------- */
 :root {
   /* Brand teal foundation */
-  --teal-900: #034c4d;      /* Deep Café Teal: primary buttons, selection, basket, logo */
+  --teal-950: #023e44;      /* pressed state of the primary teal */
+  --teal-900: #034c53;      /* Deep Café Teal, sampled from the logo's pixels (board printed #034C4D) */
   --jade-700: #0e6d6d;      /* Brewed Jade: secondary action, active toggles, progress */
   --teal-100: #d5ebe9;      /* Mist Teal: soft tint, selected badges, subtle backgrounds */
   /* Coffee & milk tea neutrals */
@@ -22,9 +23,14 @@
   --butter-200: #f3e6c4;    /* warm butter, softened to sit with the cream */
   /* Warm accent */
   --caramel-500: #d97d48;   /* Burnt Caramel: badges, live dot, promo alerts */
-  --caramel-600: #b8612f;
+  --caramel-700: #aa5423;   /* deep caramel: caramel as text/icon or under light text (4.95 on oat) */
   --coffee-600: #6f4a2f;    /* espresso drops in the add-on shower */
-  --red-500: #d64545;       /* errors */
+  --red-600: #cb2d2d;       /* errors (5.0 on oat, 4.56 on cream) */
+
+/* Shadows, tinted with espresso charcoal instead of pure black. */
+  --shadow-hairline: 0 0 0 1px rgb(17 22 22 / 0.07);
+  --shadow-float: 0 12px 24px rgb(17 22 22 / 0.26);
+  --shadow-pin: 0 0 0 3px var(--white), 0 6px 14px rgb(17 22 22 / 0.25);
 
 /* Motion tokens (Emil Kowalski's curves). */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -33,7 +39,7 @@
 }
 
 /* .theme-light was the white checkout scope; the whole app is light now. */
-.theme-light .card { box-shadow: 0 0 0 1px rgb(17 22 22 / 0.05); }
+.theme-light .card { box-shadow: var(--shadow-hairline); }
 
 /* ---------- Layer 2: semantic tokens (what each colour is for) ---------- */
 @theme inline {
@@ -44,8 +50,8 @@
   --color-ink: var(--charcoal-900);    /* text, bottom nav, dark pills, cart sheet */
   --color-muted: var(--slate-500);      /* secondary text */
   --color-brand: var(--teal-900);      /* selection and primary actions: chosen pill, radio, main buttons */
-  --color-lime: var(--caramel-500);    /* warm accent: badges, live dot, promo highlights */
-  --color-gold: var(--caramel-600);
+  --color-lime: var(--caramel-500);    /* warm accent fill: badges, live dot. Labels on it are ink, never mist (2.84) */
+  --color-gold: var(--caramel-700);    /* caramel you can read: text, icons, fills under light text */
   --color-peach: var(--peach-200);
   --color-blush: var(--rose-200);
   --color-sky: var(--teal-100);
@@ -54,8 +60,9 @@
   --color-mint: var(--sage-200);
   --color-leaf: var(--jade-700);       /* success / progress / active toggles */
   --color-tint: var(--teal-100);       /* soft teal tint: selected badges, subtle panels */
+  --color-pine-deep: var(--teal-950);
   --color-pine: var(--teal-900);       /* brand teal: basket button, profile art */
-  --color-alert: var(--red-500);
+  --color-alert: var(--red-600);
   --font-sans: var(--font-jakarta);
   --font-display: var(--font-jakarta);
 }
@@ -92,14 +99,14 @@ body {
   transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease;
   &:active { transform: scale(0.96); }
 }
-@utility btn-primary { @apply btn min-h-14 bg-brand text-lg font-medium text-mist; }
+@utility btn-primary { @apply btn min-h-14 bg-brand text-lg font-medium text-mist active:bg-pine-deep; }
 @utility btn-accent { @apply btn bg-brand text-mist; }
 @utility btn-ghost { @apply btn bg-card text-ink; }
 @utility btn-danger { @apply btn bg-alert text-mist; }
 @utility card { @apply rounded-[28px] bg-card p-4; }
-@utility field { @apply min-h-12 w-full rounded-2xl bg-field px-4 text-base text-ink shadow-[0_0_0_1px_rgb(17_22_22/0.08)] outline-none placeholder:text-muted/60 focus:ring-4 focus:ring-brand/20; }
+@utility field { @apply min-h-12 w-full rounded-2xl bg-field px-4 text-base text-ink shadow-[var(--shadow-hairline)] outline-none placeholder:text-muted/60 focus:ring-4 focus:ring-brand/20; }
 /* White input look for custom field shells (search bars, the address box, filters). */
-@utility field-shell { @apply bg-field shadow-[0_0_0_1px_rgb(17_22_22/0.08)]; }
+@utility field-shell { @apply bg-field shadow-[var(--shadow-hairline)]; }
 @utility label { @apply mb-1 block text-sm font-medium text-muted; }
 
 /* ---------- Motion ---------- */
@@ -296,10 +303,10 @@ body {
 .map-in { animation: fade 400ms var(--ease-out) both; }
 .map-pin { cursor: grab; }
 .map-pin-cafe { display: flex; height: 34px; width: 34px; align-items: center; justify-content: center; border-radius: 9999px;
-  background: var(--charcoal-900); color: var(--white); font-weight: 700; box-shadow: 0 0 0 3px var(--white), 0 6px 14px rgb(0 0 0 / 0.25); }
+  background: var(--charcoal-900); color: var(--white); font-weight: 700; box-shadow: var(--shadow-pin); }
 /* The customer's pin drops in from above and lands with a small settle. */
 .map-pin-drop { position: relative; display: block; height: 30px; width: 30px; border-radius: 9999px 9999px 9999px 0; transform: rotate(-45deg);
-  background: var(--jade-700); box-shadow: 0 0 0 3px var(--white), 0 6px 14px rgb(0 0 0 / 0.25);
+  background: var(--jade-700); box-shadow: var(--shadow-pin);
   animation: pin-drop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .map-pin-drop > span { position: absolute; inset: 9px; border-radius: 9999px; background: var(--white); }
 @keyframes pin-drop { from { opacity: 0; transform: translateY(-18px) rotate(-45deg); } }

@@ -79,7 +79,7 @@ export function NotificationBell() {
         className="press relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-ink/10">
         <BellIcon className="h-6 w-6 origin-top" />
         {unread > 0 && (
-          <span aria-hidden className="bell-dot absolute right-3 top-3 flex h-4 min-w-4 items-center justify-center rounded-full bg-lime px-1 text-[10px] font-bold leading-none text-mist ring-2 ring-mist">
+          <span aria-hidden className="bell-dot absolute right-3 top-3 flex h-4 min-w-4 items-center justify-center rounded-full bg-lime px-1 text-[10px] font-bold leading-none text-ink ring-2 ring-mist">
             {unread}
           </span>
         )}
@@ -107,7 +107,7 @@ export function NotificationBell() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2 text-sm font-semibold">
-                          {n.code}{n.unseen && <span className="rounded-full bg-lime px-1.5 py-0.5 text-[10px] font-bold text-mist">New</span>}
+                          {n.code}{n.unseen && <span className="rounded-full bg-lime px-1.5 py-0.5 text-[10px] font-bold text-ink">New</span>}
                         </span>
                         <span className="block text-sm">{n.message}</span>
                         <span className="block truncate text-xs text-muted">{n.items ? `${n.items} · ` : ""}{WHEN.format(new Date(n.created_at))}</span>

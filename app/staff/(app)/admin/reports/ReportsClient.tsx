@@ -110,7 +110,7 @@ function Reconcile({ day, recorded, recon }: { day: string; recorded: number; re
           const r = await saveReconciliation(day, actual, note);
           if ("error" in r) { toast(r.error, "error"); return; }
           setResult({ ...r, note });
-          toast(r.difference === 0 ? "GCash matches" : "Saved — there is a difference");
+          toast(r.difference === 0 ? "GCash matches" : "Saved. There is a difference");
         });
       }}>
         <div className="flex gap-2">

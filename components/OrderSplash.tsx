@@ -39,13 +39,13 @@ export function OrderSplash({ code, origin, message, onDone, title = "Order plac
   return (
     <Portal>
     <div ref={root} role="status" aria-live="assertive" onClick={() => { if (!done.current) { done.current = true; onDone(); } }}
-      className="order-splash fixed inset-0 z-[80] flex cursor-pointer flex-col items-center justify-center bg-lime text-mist">
+      className="order-splash fixed inset-0 z-[80] flex cursor-pointer flex-col items-center justify-center bg-pine text-mist">
       <div className="relative flex h-32 w-32 items-center justify-center">
         {dots.map((a, i) => (
-          <span key={i} aria-hidden className="splash-dot absolute h-2.5 w-2.5 rounded-full bg-mist"
+          <span key={i} aria-hidden className={`splash-dot absolute h-2.5 w-2.5 rounded-full ${i % 2 ? "bg-lime" : "bg-mist"}`}
             style={{ "--dx": `${Math.cos(a) * 92}px`, "--dy": `${Math.sin(a) * 92}px` } as React.CSSProperties} />
         ))}
-        <span className="splash-disc flex h-28 w-28 items-center justify-center rounded-full bg-mist text-lime shadow-xl shadow-black/10">
+        <span className="splash-disc flex h-28 w-28 items-center justify-center rounded-full bg-mist text-pine shadow-xl shadow-black/15">
           <svg viewBox="0 0 52 52" className="h-14 w-14" aria-hidden>
             <path className="splash-check" d="M14 27 l8 8 l16 -18" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
