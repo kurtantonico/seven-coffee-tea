@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { AdStrip } from "@/components/AdStrip";
 import { HeroCarousel } from "@/components/HeroCarousel";
-import { BellIcon, SearchIcon } from "@/components/icons";
+import { SearchIcon } from "@/components/icons";
+import { NotificationBell } from "@/components/NotificationBell";
 import { ProductSheet } from "@/components/ProductSheet";
 import { ProductTile, quickItem } from "@/components/ProductTile";
 import { Welcome, WELCOMED_KEY } from "@/components/Welcome";
@@ -73,9 +74,7 @@ export function MenuClient({ menu, open, greeting, name, initial }: {
             {open ? "Open now · until 7:00 PM" : "Closed · Tue–Sat, 6:30 AM–7:00 PM"}
           </p>
         </div>
-        <span title="Tue–Sat · 6:30 AM–7:00 PM" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-ink/10">
-          <BellIcon className="h-6 w-6" />
-        </span>
+        <NotificationBell />
         <Link href="/account" aria-label="Profile" className="press flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-peach text-xl font-bold">
           {initial}
         </Link>
