@@ -94,16 +94,17 @@ body {
 /* Row 1 — product sheet rises from below, exits the same way. */
 .sheet-backdrop {
   opacity: 1;
-  transition: opacity 300ms ease;
+  transition: opacity 220ms ease;
   @starting-style { opacity: 0; }
 }
-.sheet-backdrop[data-closing] { opacity: 0; transition-duration: 260ms; }
+.sheet-backdrop[data-closing] { opacity: 0; transition-duration: 200ms; }
 .sheet-panel {
   transform: translateY(0);
-  transition: transform 480ms var(--ease-drawer);
+  transition: transform 380ms var(--ease-drawer);
+  will-change: transform;
   @starting-style { transform: translateY(100%); }
 }
-.sheet-backdrop[data-closing] .sheet-panel { transform: translateY(100%); transition-duration: 300ms; }
+.sheet-backdrop[data-closing] .sheet-panel { transform: translateY(100%); transition-duration: 240ms; }
 
 /* "View basket" bar slides up from below the first time the cart has something in it. */
 .basket-bar {
@@ -118,8 +119,10 @@ body {
 .seg-thumb[data-right] { transform: translateX(100%); }
 
 /* Checkout: sections ease in on arrival, swapped content cross-fades, rows fade their press tint. */
-.section-in { animation: rise 420ms var(--ease-out) var(--d, 0ms) both; }
-.swap-in { animation: swap 320ms var(--ease-out) both; }
+/* Entrance animations use `backwards`, not `both`: once finished they let go of `transform`, so a
+   finished slide-in never becomes the frame that fixed popups and sticky bars are measured from. */
+.section-in { animation: rise 420ms var(--ease-out) var(--d, 0ms) backwards; }
+.swap-in { animation: swap 320ms var(--ease-out) backwards; }
 @keyframes swap { from { opacity: 0; transform: translateY(6px); } }
 .row-press { transition: background-color 180ms ease; }
 
@@ -129,10 +132,10 @@ body {
 
 /* Cart: the black sheet rises from below, rows and totals follow; numbers roll when they change;
    the swipe arrows shimmer left to right (constant motion, so linear). The totals card is notched. */
-.cart-sheet { animation: sheet-up 560ms var(--ease-drawer) both; }
+.cart-sheet { animation: sheet-up 560ms var(--ease-drawer) backwards; }
 @keyframes sheet-up { from { transform: translateY(60%); opacity: 0; } }
 .cart-sheet { -webkit-mask: radial-gradient(circle 30px at 50% -14px, #0000 98%, #000); mask: radial-gradient(circle 30px at 50% -14px, #0000 98%, #000); }
-.cart-row { animation: rise 420ms var(--ease-out) var(--d, 0ms) both; }
+.cart-row { animation: rise 420ms var(--ease-out) var(--d, 0ms) backwards; }
 .qty-roll { display: inline-block; animation: roll 260ms var(--ease-out) both; }
 @keyframes roll { from { transform: translateY(-40%); opacity: 0; } }
 .ticket { -webkit-mask: radial-gradient(circle 26px at 50% -10px, #0000 98%, #000); mask: radial-gradient(circle 26px at 50% -10px, #0000 98%, #000); }
@@ -151,10 +154,10 @@ body {
 @keyframes draw { to { stroke-dashoffset: 0; } }
 .splash-dot { opacity: 0; animation: burst 700ms var(--ease-out) 620ms both; }
 @keyframes burst { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); } }
-.splash-text { animation: rise 420ms var(--ease-out) 740ms both; }
+.splash-text { animation: rise 420ms var(--ease-out) 740ms backwards; }
 
 /* Explore tiles rise in once, staggered (occasional screen, so a short entrance is earned). */
-.tile-in { animation: rise 420ms var(--ease-out) var(--d, 0ms) both; }
+.tile-in { animation: rise 420ms var(--ease-out) var(--d, 0ms) backwards; }
 
 /* Bottom nav: the curved notch cradling the centre button, and the active item's lift. */
 .nav-item { transition: color 200ms ease, transform 160ms var(--ease-out); }
@@ -184,7 +187,7 @@ body {
 /* Row 6 — welcome exit and the one-time menu reveal. */
 .welcome { transition: opacity 350ms var(--ease-out), transform 350ms var(--ease-out); }
 .welcome[data-leaving] { opacity: 0; transform: scale(1.04); pointer-events: none; }
-[data-reveal] .rise { animation: rise 300ms var(--ease-out) var(--d, 0ms) both; }
+[data-reveal] .rise { animation: rise 300ms var(--ease-out) var(--d, 0ms) backwards; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
 /* Special Offers banner slides down into place on each menu load: it unrolls from its
@@ -218,9 +221,9 @@ body {
 
 /* ---------- Maps ---------- */
 /* Suggestions drop in under the address box; rows follow a few ms apart. */
-.suggest { transform-origin: top; animation: suggest 180ms var(--ease-out) both; }
+.suggest { transform-origin: top; animation: suggest 180ms var(--ease-out) backwards; }
 @keyframes suggest { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
-.suggest-row { animation: rise 220ms var(--ease-out) var(--d, 0ms) both; transition: background-color 120ms ease; }
+.suggest-row { animation: rise 220ms var(--ease-out) var(--d, 0ms) backwards; transition: background-color 120ms ease; }
 .map-in { animation: fade 400ms var(--ease-out) both; }
 .map-pin { cursor: grab; }
 .map-pin-cafe { display: flex; height: 34px; width: 34px; align-items: center; justify-content: center; border-radius: 9999px;
@@ -252,7 +255,7 @@ body {
 .bar-fill { transform-origin: left; animation: bar 700ms var(--ease-out) var(--d, 0ms) both; }
 @keyframes bar { from { transform: scaleX(0); } }
 /* Counter ticket lines slide in from the right as drinks are tapped. */
-.line-in { animation: line-in 260ms var(--ease-out) both; }
+.line-in { animation: line-in 260ms var(--ease-out) backwards; }
 @keyframes line-in { from { opacity: 0; transform: translateX(12px); } }
 /* Collapsible group (Scheduled later): rows open with the same grid trick. */
 .open-rows { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 320ms var(--ease-in-out); }

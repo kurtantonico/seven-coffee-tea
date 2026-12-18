@@ -6,6 +6,7 @@ import type { MenuProduct } from "@/lib/menu-types";
 import { DrinkImage } from "./DrinkImage";
 import { PlusIcon } from "./icons";
 import { Peso } from "./Peso";
+import { Portal } from "./Portal";
 
 export const WELCOMED_KEY = "s7-welcomed";
 
@@ -31,6 +32,7 @@ export function Welcome({ featured, categoryOf, onStart, onPick }: {
   }, [featured.length]);
 
   return (
+    <Portal>
     <div role="dialog" aria-modal="true" aria-label="Welcome to Seven Coffee & Tea" data-leaving={leaving || undefined}
       className="welcome fixed inset-0 z-[60] flex justify-center bg-mist">
       <div className="flex h-full w-full max-w-md flex-col px-4 pb-6 pt-5">
@@ -74,5 +76,6 @@ export function Welcome({ featured, categoryOf, onStart, onPick }: {
         </p>
       </div>
     </div>
+    </Portal>
   );
 }

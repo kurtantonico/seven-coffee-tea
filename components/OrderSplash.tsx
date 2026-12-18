@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { haptic } from "@/lib/haptics";
+import { Portal } from "./Portal";
 
 /**
  * Celebration after Place order: an orange wash grows out of the button that was pressed,
@@ -36,6 +37,7 @@ export function OrderSplash({ code, origin, message, onDone, title = "Order plac
 
   const dots = Array.from({ length: 10 }, (_, i) => (i / 10) * Math.PI * 2);
   return (
+    <Portal>
     <div ref={root} role="status" aria-live="assertive" onClick={() => { if (!done.current) { done.current = true; onDone(); } }}
       className="order-splash fixed inset-0 z-[80] flex cursor-pointer flex-col items-center justify-center bg-lime text-mist">
       <div className="relative flex h-32 w-32 items-center justify-center">
@@ -53,5 +55,6 @@ export function OrderSplash({ code, origin, message, onDone, title = "Order plac
       {code && <p className="splash-text mt-2 rounded-full bg-mist/20 px-4 py-1.5 text-lg font-semibold tracking-wide" style={{ animationDelay: "820ms" }}>{code}</p>}
       <p className="splash-text mt-4 text-sm text-mist/85" style={{ animationDelay: "900ms" }}>{message}</p>
     </div>
+    </Portal>
   );
 }

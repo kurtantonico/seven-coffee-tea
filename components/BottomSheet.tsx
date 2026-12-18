@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CloseIcon } from "./icons";
+import { Portal } from "./Portal";
 
 /**
- * Bottom sheet: slides up (480ms drawer curve), slides back down (300ms) before it unmounts.
+ * Bottom sheet: slides up (380ms drawer curve), slides back down (240ms) before it unmounts.
+ * Drawn into <body> so an animated or clipped parent can't trap the backdrop or hide the panel.
  * Closes on the backdrop, the close button or Escape. `children` may be a render function
  * that receives `close`, for choices that should dismiss the sheet once picked.
  */
@@ -14,9 +16,9 @@ export function BottomSheet({ title, onClose, children, footer, label }: {
   footer?: React.ReactNode | ((close: () => void) => React.ReactNode);
 }) {
   const [closing, setClosing] = useState(false);
-  // Slide down (300ms), then unmount. Only the first close schedules the unmount.
+  // Slide down (240ms), then unmount. Only the first close schedules the unmount.
   const close = useCallback(() => {
-    setClosing((was) => { if (!was) setTimeout(onClose, 320); return true; });
+    setClosing((was) => { if (!was) setTimeout(onClose, 250); return true; });
   }, [onClose]);
 
   useEffect(() => {
@@ -30,6 +32,7 @@ export function BottomSheet({ title, onClose, children, footer, label }: {
   const render = (n: typeof children) => (typeof n === "function" ? n(close) : n);
 
   return (
+    <Portal>
     <div role="dialog" aria-modal="true" aria-label={label ?? title} data-closing={closing || undefined}
       onClick={(e) => { if (e.target === e.currentTarget) close(); }}
       className="sheet-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/60">
@@ -47,5 +50,6 @@ export function BottomSheet({ title, onClose, children, footer, label }: {
         {footer && <div className="shrink-0 border-t border-ink/5 bg-mist p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{render(footer)}</div>}
       </div>
     </div>
+    </Portal>
   );
 }
