@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BottomNav } from "@/components/BottomNav";
+import { ProfileArt } from "@/components/ProfileArt";
 import { ArrowLeftIcon, ReceiptIcon } from "@/components/icons";
 import { getCustomer } from "@/lib/customer";
 import { roleHome, safeNext } from "@/lib/staff";
@@ -28,13 +29,15 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <Link href="/" aria-label="Back to menu" className="press flex h-11 w-11 items-center justify-center rounded-full bg-card"><ArrowLeftIcon /></Link>
           <h1 className="text-3xl">{welcome ? "Almost done" : "Account"}</h1>
         </div>
-        <div className="flex items-center gap-3">
-          <span aria-hidden className="display flex h-14 w-14 items-center justify-center rounded-full bg-blush text-2xl text-mist">{(me.fullName || "?")[0].toUpperCase()}</span>
-          <div className="min-w-0">
-            <p className="truncate font-semibold">{me.fullName || "Your name"}</p>
-            {me.email && <p className="truncate text-sm text-muted">{me.email}</p>}
+        <ProfileArt>
+          <div className="flex items-center gap-3">
+            <span aria-hidden className="display flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-mist text-2xl text-pine">{(me.fullName || "?")[0].toUpperCase()}</span>
+            <div className="min-w-0">
+              <p className="truncate text-lg font-semibold">{me.fullName || "Your name"}</p>
+              {me.email && <p className="truncate text-sm text-mist/70">{me.email}</p>}
+            </div>
           </div>
-        </div>
+        </ProfileArt>
         {welcome && <p className="rounded-2xl bg-peach p-3 text-sm text-ink">Add your mobile number and delivery address once — checkout will fill them in for you.</p>}
         <ProfileForm name={me.fullName} phone={me.phone} address={me.address} next={welcome ? safeNext(next) : undefined} />
         <Link href="/orders" className="card flex items-center gap-3"><span className="text-brand"><ReceiptIcon /></span><span className="flex-1 font-medium">Your orders</span></Link>

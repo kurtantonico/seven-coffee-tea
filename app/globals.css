@@ -18,6 +18,7 @@
   --butter-200: #fcecb0;
   --mint-200: #d4f3dc;
   --green-600: #1f9d55;
+  --teal-800: #034c53;    /* the shop's logo teal */
   --coffee-600: #6f4a2f;  /* espresso drops in the add-on shower */
   --red-500: #e5484d;
 
@@ -47,6 +48,7 @@
   --color-olive: var(--butter-200);
   --color-mint: var(--mint-200);
   --color-leaf: var(--green-600);      /* success / progress */
+  --color-pine: var(--teal-800);       /* brand teal: basket button, profile art */
   --color-alert: var(--red-500);
   --font-sans: var(--font-jakarta);
   --font-display: var(--font-jakarta);
@@ -209,6 +211,8 @@ body {
   .splash-check { animation: none; stroke-dashoffset: 0; }
   .splash-dot { display: none; }
   .live-dot { animation: none; opacity: 0; }
+  .art-drift, .art-float, .art-straw, .art-seven { animation: none; }
+  .art-pearl { animation: none; opacity: 0; }
   .sheet-panel, .sheet-backdrop[data-closing] .sheet-panel { transform: none; transition: none; }
   .toast, .toast[data-closing] { transform: none; }
   .step-dot, .step-dot[data-on] { transform: none; }
@@ -255,6 +259,23 @@ body {
 
 /* Bell: the unread count pops in. */
 .bell-dot { transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1); @starting-style { transform: scale(0.3); } }
+
+/* ---------- Profile art: the logo's cup, straw and 7 as a living panel ---------- */
+.art-drift { animation: art-drift 48s linear infinite; }
+@keyframes art-drift { to { transform: translate3d(-120px, -120px, 0); } }
+.art-float { animation: art-float 7s var(--ease-in-out) infinite alternate; }
+@keyframes art-float { from { transform: translate3d(0, 6px, 0) rotate(-2deg); } to { transform: translate3d(0, -6px, 0) rotate(2deg); } }
+.art-straw { transform-box: fill-box; transform-origin: 30% 100%; animation: art-straw 3.2s var(--ease-in-out) infinite alternate; }
+@keyframes art-straw { from { transform: rotate(-5deg); } to { transform: rotate(4deg); } }
+.art-seven { animation: art-seven 18s var(--ease-in-out) infinite alternate; }
+@keyframes art-seven { from { transform: translate3d(0, 0, 0) rotate(-8deg) scale(1); } to { transform: translate3d(-14px, 10px, 0) rotate(-3deg) scale(1.05); } }
+.art-pearl { animation: art-pearl var(--t, 9s) linear var(--d, 0s) infinite backwards; }
+@keyframes art-pearl {
+  from { transform: translate3d(0, 40px, 0); opacity: 0; }
+  15% { opacity: var(--o, 0.5); }
+  85% { opacity: var(--o, 0.5); }
+  to { transform: translate3d(var(--x, 0px), -260px, 0); opacity: 0; }
+}
 
 /* ---------- Maps ---------- */
 /* Suggestions drop in under the address box; rows follow a few ms apart. */
