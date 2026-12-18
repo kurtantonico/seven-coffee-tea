@@ -57,6 +57,32 @@ describe("customer accounts", () => {
     expect(error?.message).toBe("You do not have permission to do this.");
   });
 
+  it("customers are refused by every staff function (the advisor's SECURITY DEFINER warnings)", async () => {
+    const id = "00000000-0000-0000-0000-000000000000";
+    const calls: [string, Record<string, unknown>][] = [
+      ["add_expense", { p_day: "2020-01-01", p_purpose: "x", p_amount: 1 }],
+      ["adjust_stock", { p_supply: id, p_delta: 1, p_reason: "x" }],
+      ["cancel_order", { p_order: id, p_reason: "x" }],
+      ["create_walkin_order", { p: {} }],
+      ["daily_summary", { p_day: "2020-01-01" }],
+      ["record_payment", { p_order: id, p_method: "cash", p_amount: 1 }],
+      ["restock_checklist", {}],
+      ["save_reconciliation", { p_day: "2020-01-01", p_actual: 1, p_note: "x" }],
+      ["set_order_status", { p_order: id, p_from: "received", p_to: "preparing" }],
+      ["set_recipe", { p_size: id, p_supply: id, p_amount: 1 }],
+      ["set_staff_profile", { p_user: id, p_username: "x", p_display: "x", p_role: "admin", p_active: true }],
+      ["update_settings", { p: {} }],
+      ["upsert_addon", { p: {} }],
+      ["upsert_product", { p: {} }],
+      ["upsert_supply", { p: {} }],
+      ["verify_payment", { p_payment: id, p_accept: true, p_reason: "x" }],
+    ];
+    for (const [fn, args] of calls) {
+      const { error } = await me.rpc(fn, args);
+      expect(error?.message, fn).toBe("You do not have permission to do this.");
+    }
+  });
+
   it("a linked order shows in that customer's history only", async () => {
     const { data: o, error } = await svc.rpc("place_online_order", { p: {
       fulfilment: "pickup", pickup_at: nextOpenSlot(), customer_name: "TEST Customer", customer_phone: "09171234567",
