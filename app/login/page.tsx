@@ -10,8 +10,8 @@ import { LoginForm } from "./LoginForm";
 
 export const metadata = { title: "Sign in · Seven Coffee & Tea" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string; p?: string }> }) {
-  const { error, next: rawNext, p } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string; p?: string; confirmed?: string }> }) {
+  const { error, next: rawNext, p, confirmed } = await searchParams;
   const next = safeNext(rawNext);
   // Already signed in? The account's role decides where they belong.
   const supabase = await createServerSupabase();
@@ -21,7 +21,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     if (me?.active) redirect(roleHome(me.role as Role));
     if (!me) redirect("/account");
   }
-  const notice = error === "inactive" ? "This account is deactivated. Ask the admin."
+  const notice = confirmed ? "Your email is confirmed. Sign in to continue."
+    : error === "confirm" ? "That confirmation link has expired. Sign in to get a new one."
+    : error === "inactive" ? "This account is deactivated. Ask the admin."
     : error === "idle" ? "You were signed out because the screen was left idle."
     : error === "provider" ? `${p ? p[0].toUpperCase() + p.slice(1) : "That"} sign-in isn't available yet. Use email instead.` : undefined;
   return (
@@ -31,7 +33,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <Link href="/" aria-label="Back to menu" className="press flex h-11 w-11 items-center justify-center rounded-full bg-card"><ArrowLeftIcon /></Link>
           <h1 className="text-3xl">Sign in</h1>
         </div>
-        <p className="text-sm text-muted">Save your details so delivery is one tap next time.</p>
         <SocialButtons next={next} divider="or" />
         <LoginForm notice={notice} next={next} />
         <p className="text-center text-sm text-muted">New here? <Link href={`/signup?next=${encodeURIComponent(next)}`} className="font-semibold text-ink">Create an account</Link></p>

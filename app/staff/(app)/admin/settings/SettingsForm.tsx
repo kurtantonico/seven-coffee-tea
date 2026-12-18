@@ -18,7 +18,7 @@ export function SettingsForm({ deliveryFee, serviceArea, gcashName, idleMinutes,
   const shown = preview ?? qrUrl;
   return (
     <form action={action} className="section-in">
-      <PageTitle title="Settings" sub="Delivery, GCash and the staff idle logout." />
+      <PageTitle title="Settings" />
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="tile-in flex flex-col gap-3 rounded-[28px] bg-card p-5">
           <h2 className="text-xl">Delivery</h2>

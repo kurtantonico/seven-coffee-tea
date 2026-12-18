@@ -13,11 +13,14 @@ export async function GET(request: Request) {
   const code = url.searchParams.get("code");
   const next = safeNext(url.searchParams.get("next"));
   const to = (path: string) => NextResponse.redirect(new URL(path, url.origin));
-  if (!code) return to("/login?error=provider");
+  const signup = url.searchParams.get("type") === "signup";
+  if (!code) return to(signup ? "/login?error=confirm" : "/login?error=provider");
 
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-  if (error || !data.user) return to("/login?error=provider");
+  // A confirmation link opened in another browser or the mail app can't finish the sign-in
+  // here, but Supabase has already confirmed the email: say so and let them sign in.
+  if (error || !data.user) return to(signup ? "/login?confirmed=1" : "/login?error=provider");
 
   const { data: staff } = await supabase.from("staff_profiles").select("role, active").eq("id", data.user.id).maybeSingle();
   if (staff) return to(staff.active ? roleHome(staff.role as Role) : "/login?error=inactive");

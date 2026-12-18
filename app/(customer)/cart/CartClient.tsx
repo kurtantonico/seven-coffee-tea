@@ -60,7 +60,6 @@ export function CartClient({ menu }: { menu: Menu }) {
         <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-24 text-center">
           <span className="flex h-20 w-20 items-center justify-center rounded-full bg-peach"><BasketIcon className="h-9 w-9" /></span>
           <h2 className="text-2xl">Your cart is empty</h2>
-          <p className="text-sm text-muted">Add a drink to get started.</p>
           <Link href="/" className="btn-primary w-full max-w-xs">Browse the menu</Link>
         </div>
       ) : (

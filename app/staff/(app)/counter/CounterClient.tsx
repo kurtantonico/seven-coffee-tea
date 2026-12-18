@@ -48,7 +48,7 @@ export function CounterClient({ menu }: { menu: Menu }) {
         <div className="mb-4 flex items-end justify-between gap-3">
           <div>
             <h1 className="text-3xl sm:text-4xl">Counter</h1>
-            <p className="mt-1 text-sm text-muted">Tap a drink to add it. Hold it for sizes and add-ons.</p>
+            <p className="mt-1 text-sm text-muted">Hold a drink for sizes and add-ons.</p>
           </div>
         </div>
         <div role="tablist" aria-label="Categories" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">

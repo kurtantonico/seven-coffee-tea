@@ -1,0 +1,19 @@
+import { describe, expect, it } from "vitest";
+import { authErrorMessage, signUpOutcome } from "@/lib/auth-messages";
+
+describe("auth messages", () => {
+  it("explains the email rate limit in plain words", () => {
+    expect(authErrorMessage("over_email_send_rate_limit", "x")).toBe("We've sent a lot of emails just now. Wait a minute, then try again.");
+  });
+  it("points existing accounts to sign in", () => {
+    expect(authErrorMessage("user_already_exists", "x")).toBe("That email already has an account. Sign in instead.");
+  });
+  it("falls back to the server message", () => {
+    expect(authErrorMessage("something_else", "Server said no")).toBe("Server said no");
+  });
+  it("treats a sign-up with no identities as an existing account (Supabase sends no email then)", () => {
+    expect(signUpOutcome({ identities: [] }, false)).toBe("exists");
+    expect(signUpOutcome({ identities: [{}] }, false)).toBe("confirm");
+    expect(signUpOutcome({ identities: [{}] }, true)).toBe("signed_in");
+  });
+});

@@ -93,7 +93,6 @@ export function TrackClient({ token, initial, uploadFailed }: { token: string; i
           <div className="flex justify-between text-sm font-semibold text-alert"><span>Balance due</span><Peso value={order.balance} /></div>
         )}
       </div>
-      <p className="text-center text-xs text-muted">Keep this page open or bookmark it to follow your order.</p>
     </div>
   );
 }

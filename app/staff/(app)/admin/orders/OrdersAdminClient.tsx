@@ -37,7 +37,7 @@ export function OrdersAdminClient({ orders, q, status, statuses }: { orders: Sta
 
   return (
     <div className="section-in">
-      <PageTitle title="Orders" sub="Search by code. Only orders that have not started can be cancelled." />
+      <PageTitle title="Orders" />
       <label className="relative mb-3 block">
         <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="S7-1218-004" aria-label="Search by order code" className="field pl-12" />

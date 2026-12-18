@@ -2,12 +2,13 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { authErrorMessage, signUpOutcome } from "@/lib/auth-messages";
 import { siteUrl as site } from "@/lib/site";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { resolveSignIn, roleHome, safeNext } from "@/lib/staff";
 import type { Role } from "@/lib/types";
 
-export type LoginState = { error?: string; notice?: string };
+export type LoginState = { error?: string; notice?: string; email?: string };
 
 
 /** One form for everyone. The account's role decides where it lands; customers go back to `next`. */
@@ -17,7 +18,9 @@ export async function signIn(_prev: LoginState, form: FormData): Promise<LoginSt
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.auth.signInWithPassword({ email: target.email, password: target.password });
   if (error || !data.user) {
-    if (error?.code === "email_not_confirmed") return { error: "Confirm your email first — check your inbox for the link." };
+    if (error?.code === "email_not_confirmed") {
+      return { error: "Confirm your email first. Check your inbox and spam folder for the link.", email: target.email };
+    }
     return { error: target.kind === "staff" ? "Wrong username or PIN." : "Wrong email or password." };
   }
   const { data: staff } = await supabase.from("staff_profiles").select("role, active").eq("id", data.user.id).maybeSingle();
@@ -41,12 +44,26 @@ export async function signUp(_prev: LoginState, form: FormData): Promise<LoginSt
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email, password: parsed.data.password,
-    options: { data: { full_name: parsed.data.name }, emailRedirectTo: `${await site()}/auth/callback?next=/account` },
+    options: { data: { full_name: parsed.data.name }, emailRedirectTo: await confirmUrl() },
   });
-  if (error) return { error: error.code === "user_already_exists" ? "That email already has an account. Sign in instead." : error.message };
-  if (!data.session) return { notice: "Check your email to confirm your account, then sign in." };
+  if (error) return { error: authErrorMessage(error.code, error.message) };
+  const outcome = signUpOutcome(data.user, !!data.session);
+  if (outcome === "exists") return { error: "That email already has an account. Sign in instead." };
+  if (outcome === "confirm") return { notice: "sent", email: parsed.data.email };
   await supabase.rpc("save_my_profile", { p_name: parsed.data.name, p_phone: "", p_address: "" });
   redirect("/account?welcome=1");
+}
+
+const confirmUrl = async () => `${await site()}/auth/callback?type=signup&next=/account`;
+
+/** "Resend email" on the sign-up and sign-in screens. */
+export async function resendConfirmation(_prev: LoginState, form: FormData): Promise<LoginState> {
+  const email = z.string().trim().toLowerCase().email().safeParse(form.get("email"));
+  if (!email.success) return { error: "Enter a valid email address." };
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.auth.resend({ type: "signup", email: email.data, options: { emailRedirectTo: await confirmUrl() } });
+  if (error) return { error: authErrorMessage(error.code, error.message), email: email.data };
+  return { notice: "resent", email: email.data };
 }
 
 const PROVIDERS = ["google", "facebook", "apple"] as const;

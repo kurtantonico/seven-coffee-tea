@@ -27,7 +27,7 @@ export function RecipesClient({ drinks, supplies, amounts }: { drinks: Drink[]; 
 
   return (
     <div className="section-in">
-      <PageTitle title="Recipes" sub="How much of each supply one cup uses. Leave a cell empty (or 0) if the size doesn't use it." />
+      <PageTitle title="Recipes" sub="Per cup. Leave empty if unused." />
       <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
         {drinks.map((d) => (
           <button key={d.id} onClick={() => pick(d.id)} aria-pressed={drinkId === d.id}

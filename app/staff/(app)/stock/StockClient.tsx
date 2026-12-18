@@ -26,7 +26,7 @@ export function StockClient({ supplies, canEdit }: { supplies: SupplyRow[]; canE
   return (
     <div className="section-in">
       <LiveRefresh tables={["supplies"]} />
-      <PageTitle title="Stock" sub={canEdit ? "Every change needs a reason and is kept in the audit log." : "Read only. Tell the admin when something runs low."}>
+      <PageTitle title="Stock" sub={canEdit ? undefined : "Read only"}>
         {canEdit && <button className="btn-accent min-h-11" onClick={() => setSheet({ kind: "edit" })}><PlusIcon className="mr-1 h-4 w-4" />New supply</button>}
       </PageTitle>
       <div className="mb-5 grid grid-cols-3 gap-3">

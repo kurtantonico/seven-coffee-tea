@@ -16,7 +16,6 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
           <Link href={`/login?next=${encodeURIComponent(next)}`} aria-label="Back to sign in" className="press flex h-11 w-11 items-center justify-center rounded-full bg-card"><ArrowLeftIcon /></Link>
           <h1 className="text-3xl">Create an account</h1>
         </div>
-        <p className="text-sm text-muted">We only keep your name, mobile and delivery address.</p>
         <SocialButtons next={next} divider="or with email" />
         <SignUpForm />
         <p className="text-center text-sm text-muted">Have an account? <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-ink">Sign in</Link></p>

@@ -46,7 +46,6 @@ export function OrdersClient({ mine, signedIn }: { mine: OrderSummary[]; signedI
         <div className="flex min-h-[55vh] flex-col items-center justify-center gap-4 text-center">
           <span className="flex h-20 w-20 items-center justify-center rounded-full bg-card text-brand"><ReceiptIcon className="h-9 w-9" /></span>
           <h2 className="text-3xl">No orders yet</h2>
-          <p className="max-w-xs text-sm text-muted">Your orders will show up here, with the ones in progress on top.</p>
           <Link href="/" className="btn-primary w-full max-w-xs">Browse the menu</Link>
           {!signedIn && <Link href="/login?next=/orders" className="text-sm font-semibold text-brand">Sign in to see orders from other phones</Link>}
         </div>

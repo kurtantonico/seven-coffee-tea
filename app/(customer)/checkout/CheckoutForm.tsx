@@ -136,7 +136,6 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
       <div className="theme-light flex min-h-[70vh] flex-col items-center justify-center gap-4 text-center">
         <div aria-hidden className="fixed inset-0 -z-10 bg-mist" />
         <h1 className="text-4xl">Your basket is empty</h1>
-        <p className="text-muted">Add a drink to start your order.</p>
         <Link href="/" className="btn-primary w-full max-w-xs">Browse the menu</Link>
       </div>
     );
@@ -211,7 +210,7 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
         {fulfilment === "delivery" ? (
           <div key="eta" className="swap-in">
             <Row icon={<ClockIcon />} title={eta && place ? <>Arrives around {CLOCK.format(eta.earliest)} – {CLOCK.format(eta.latest)}</> : "As soon as possible"}
-              sub={!place ? "Pick your address to see when it arrives" : eta ? `About ${eta.minutes} min after payment · from the queue, the distance and this shop's past deliveries` : "Delivery leaves as soon as your order is ready"} />
+              sub={!place ? "Pick your address to see when it arrives" : eta ? `About ${eta.minutes} min after payment` : "Delivery leaves as soon as your order is ready"} />
           </div>
         ) : (
           <div key="when" className="swap-in">

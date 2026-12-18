@@ -1,0 +1,24 @@
+/** Friendly text for Supabase Auth errors on sign-up, sign-in and resend. */
+const MESSAGES: Record<string, string> = {
+  over_email_send_rate_limit: "We've sent a lot of emails just now. Wait a minute, then try again.",
+  over_request_rate_limit: "Too many tries. Wait a minute, then try again.",
+  user_already_exists: "That email already has an account. Sign in instead.",
+  email_exists: "That email already has an account. Sign in instead.",
+  email_address_invalid: "That email address can't receive mail. Check it and try again.",
+  email_address_not_authorized: "We can't send email to that address yet. Try another email or sign in with Google.",
+  weak_password: "Choose a stronger password (8+ characters, not a common one).",
+};
+
+export function authErrorMessage(code: string | undefined, fallback: string): string {
+  return (code && MESSAGES[code]) || fallback;
+}
+
+/**
+ * Supabase hides whether an email is taken: signing up again returns a user with no identities
+ * and sends no email. Tell the person to sign in instead of waiting for a mail that never comes.
+ */
+export function signUpOutcome(user: { identities?: unknown[] | null } | null, hasSession: boolean): "exists" | "confirm" | "signed_in" {
+  if (hasSession) return "signed_in";
+  if (user && Array.isArray(user.identities) && user.identities.length === 0) return "exists";
+  return "confirm";
+}

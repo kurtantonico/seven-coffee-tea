@@ -2,10 +2,17 @@
 
 import { useActionState } from "react";
 import { signUp, type LoginState } from "@/app/login/actions";
+import { ResendEmail } from "./ResendEmail";
 
 export function SignUpForm() {
   const [state, action, pending] = useActionState<LoginState, FormData>(signUp, {});
-  if (state.notice) return <p role="status" className="card text-center text-sm">{state.notice}</p>;
+  if (state.notice && state.email) return (
+    <div role="status" className="card swap-in flex flex-col gap-2 text-center">
+      <p className="font-semibold">Check your email</p>
+      <p className="text-sm text-muted">We sent a link to <b className="text-ink">{state.email}</b>. Open it to finish, then sign in. Not there? Look in Spam or Promotions.</p>
+      <ResendEmail email={state.email} />
+    </div>
+  );
   return (
     <form action={action} className="flex flex-col gap-3">
       <input name="name" aria-label="Full name" placeholder="Full name" autoComplete="name" className="field" required maxLength={80} />

@@ -14,10 +14,10 @@ export default async function RestockPage() {
   const day = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", dateStyle: "long" }).format(new Date());
   return (
     <div className="section-in">
-      <PageTitle title="Restock" sub={`Everything below its target, with how much to buy · ${day}`}>
+      <PageTitle title="Restock" sub={day}>
         {rows.length > 0 && <PrintButton />}
       </PageTitle>
-      {rows.length === 0 ? <Empty icon={<CheckIcon className="h-9 w-9" />} title="Fully stocked" text="Every supply is at or above its target." /> : (
+      {rows.length === 0 ? <Empty icon={<CheckIcon className="h-9 w-9" />} title="Fully stocked" /> : (
         <ul className="overflow-hidden rounded-[28px] bg-card">
           {rows.map((r, i) => (
             <li key={r.id} className="tile-in flex items-center gap-4 border-b border-ink/5 px-5 py-4 last:border-0" style={{ "--d": `${Math.min(i, 14) * 30}ms` } as React.CSSProperties}>

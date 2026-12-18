@@ -37,8 +37,8 @@ export function HandoverClient({ orders }: { orders: StaffOrder[] }) {
   return (
     <div className="section-in">
       <LiveRefresh />
-      <PageTitle title="Hand-over" sub="Ready orders. Collect what's left, then hand them over." />
-      {orders.length === 0 && <Empty icon={<BagIcon className="h-9 w-9" />} title="Nothing ready yet" text="Orders show up here when the barista marks them ready." tone="bg-peach" />}
+      <PageTitle title="Hand-over" />
+      {orders.length === 0 && <Empty icon={<BagIcon className="h-9 w-9" />} title="Nothing ready yet" tone="bg-peach" />}
       <ul className="grid gap-x-4 md:grid-cols-2 xl:grid-cols-3">
         {orders.map((o, i) => {
           const due = o.total - o.paid;

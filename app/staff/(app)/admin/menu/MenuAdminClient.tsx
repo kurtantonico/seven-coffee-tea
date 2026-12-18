@@ -24,7 +24,7 @@ export function MenuAdminClient({ categories, products, addons }: { categories: 
   let n = 0;
   return (
     <div className="section-in">
-      <PageTitle title="Menu" sub="Price changes show on the customer menu right away and are kept in the audit log.">
+      <PageTitle title="Menu">
         <button className="btn-accent min-h-11" onClick={() => setEdit("new")}><PlusIcon className="mr-1 h-4 w-4" />Add a drink</button>
       </PageTitle>
       {categories.map((c) => {

@@ -17,7 +17,7 @@ export function StaffClient({ rows, me }: { rows: StaffRow[]; me: string }) {
   const [sheet, setSheet] = useState<{ kind: "new" } | { kind: "edit"; r: StaffRow } | null>(null);
   return (
     <div className="section-in">
-      <PageTitle title="Staff" sub="Each person signs in with their username and a 6-digit PIN. Accounts are switched off, never deleted.">
+      <PageTitle title="Staff">
         <button className="btn-accent min-h-11" onClick={() => setSheet({ kind: "new" })}><PlusIcon className="mr-1 h-4 w-4" />Add staff</button>
       </PageTitle>
       <ul className="grid gap-3 md:grid-cols-2">

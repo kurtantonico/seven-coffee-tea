@@ -44,7 +44,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="section-in">
-      <PageTitle title="Audit log" sub={`${count ?? 0} changes · who changed what, and when`} />
+      <PageTitle title="Audit log" sub={`${count ?? 0} changes`} />
       <AuditFilters from={from} to={to} who={sp.who ?? ""} people={["customer", "system", ...(staff ?? []).map((s) => s.username)]} />
       <ul className="mt-4 flex flex-col gap-2">
         {(data ?? []).map((r, i) => (

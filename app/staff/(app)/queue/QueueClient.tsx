@@ -98,7 +98,7 @@ export function QueueClient({ orders, low }: { orders: StaffOrder[]; low: { name
   return (
     <div className="section-in">
       <LiveRefresh tables={["orders", "supplies"]} />
-      <PageTitle title="Queue" sub={<span className="inline-flex items-center gap-2"><span className="relative flex h-2 w-2"><span className="live-dot absolute inset-0 rounded-full bg-leaf" /><span className="relative h-2 w-2 rounded-full bg-leaf" /></span>Live · new orders appear by themselves</span>} />
+      <PageTitle title="Queue" sub={<span className="inline-flex items-center gap-2"><span className="relative flex h-2 w-2"><span className="live-dot absolute inset-0 rounded-full bg-leaf" /><span className="relative h-2 w-2 rounded-full bg-leaf" /></span>Live</span>} />
 
       {low.length > 0 && (
         <Link href="/staff/stock" className="swap-in press mb-5 flex items-center gap-3 rounded-[24px] bg-alert px-4 py-3 text-mist">

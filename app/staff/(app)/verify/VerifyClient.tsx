@@ -39,8 +39,8 @@ export function VerifyClient({ proofs }: { proofs: PendingProof[] }) {
   return (
     <div className="section-in">
       <LiveRefresh />
-      <PageTitle title="Verify" sub="GCash screenshots from online orders. Check the amount and reference in the shop's GCash app." />
-      {proofs.length === 0 && <Empty icon={<QrIcon className="h-9 w-9" />} title="All checked" text="New screenshots appear here by themselves." />}
+      <PageTitle title="Verify" />
+      {proofs.length === 0 && <Empty icon={<QrIcon className="h-9 w-9" />} title="All checked" />}
       <ul className="grid gap-x-4 md:grid-cols-2">
         {proofs.map((p, i) => (
           <li key={p.id}>

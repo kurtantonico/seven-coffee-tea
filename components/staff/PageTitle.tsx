@@ -12,12 +12,12 @@ export function PageTitle({ title, sub, children }: { title: string; sub?: React
 }
 
 /** Empty list state: a pastel circle, a title and one line. */
-export function Empty({ icon, title, text, tone = "bg-mint" }: { icon: React.ReactNode; title: string; text: string; tone?: string }) {
+export function Empty({ icon, title, text, tone = "bg-mint" }: { icon: React.ReactNode; title: string; text?: string; tone?: string }) {
   return (
     <div className="section-in flex min-h-[40vh] flex-col items-center justify-center gap-3 text-center">
       <span className={`flex h-20 w-20 items-center justify-center rounded-full ${tone} text-ink`}>{icon}</span>
       <h2 className="text-2xl">{title}</h2>
-      <p className="max-w-xs text-sm text-muted">{text}</p>
+      {text && <p className="max-w-xs text-sm text-muted">{text}</p>}
     </div>
   );
 }
