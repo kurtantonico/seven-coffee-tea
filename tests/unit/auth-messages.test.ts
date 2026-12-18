@@ -8,6 +8,10 @@ describe("auth messages", () => {
   it("points existing accounts to sign in", () => {
     expect(authErrorMessage("user_already_exists", "x")).toBe("That email already has an account. Sign in instead.");
   });
+  it("explains a failed email send instead of showing the raw error", () => {
+    expect(authErrorMessage("unexpected_failure", "Error sending confirmation email"))
+      .toBe("We couldn't send the confirmation email just now. Try again in a few minutes, or sign in with Google.");
+  });
   it("falls back to the server message", () => {
     expect(authErrorMessage("something_else", "Server said no")).toBe("Server said no");
   });

@@ -9,7 +9,10 @@ const MESSAGES: Record<string, string> = {
   weak_password: "Choose a stronger password (8+ characters, not a common one).",
 };
 
+const SEND_FAILED = "We couldn't send the confirmation email just now. Try again in a few minutes, or sign in with Google.";
+
 export function authErrorMessage(code: string | undefined, fallback: string): string {
+  if (/error sending .*email/i.test(fallback)) return SEND_FAILED;
   return (code && MESSAGES[code]) || fallback;
 }
 
