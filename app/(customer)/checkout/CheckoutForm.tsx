@@ -4,7 +4,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useCallback, useEffect, useMemo, useState } from "react";
+import { AddressSearch } from "@/components/AddressSearch";
 import { BottomSheet } from "@/components/BottomSheet";
+import dynamic from "next/dynamic";
 import { OrderSplash } from "@/components/OrderSplash";
 import {
   ArrowLeftIcon, CardIcon, ChevronRightIcon, ClipIcon, ClockIcon, MinusIcon, PinIcon, PlusIcon, QrIcon, StoreIcon, UserIcon, WalletIcon,
@@ -17,10 +19,16 @@ import type { Menu } from "@/lib/menu-types";
 import { validateProofFile } from "@/lib/proof";
 import { repriceCart } from "@/lib/reprice";
 import { previewArrival, type EtaModel } from "@/lib/eta";
+import { CAFE, haversineKm, type LatLng, type Place, type RouteInfo } from "@/lib/geo";
+import { rememberPlace, useLastPlace } from "@/lib/last-place";
 import { isBulk, minDownPayment } from "@/lib/rules";
 import { placeOnlineOrder, type CheckoutResult } from "./actions";
 
-type Settings = { deliveryFee: number; serviceArea: string; bulkLeadHours: number; minDownPercent: number; gcashName: string; gcashQrUrl: string | null };
+type Settings = { deliveryFee: number; serviceArea: string; bulkLeadHours: number; minDownPercent: number; gcashName: string; gcashQrUrl: string | null; deliveryMaxKm: number };
+// The map library is big: load it only when a delivery address is picked.
+const DeliveryMap = dynamic(() => import("@/components/DeliveryMap").then((m) => m.DeliveryMap), {
+  ssr: false, loading: () => <div className="h-52 animate-pulse rounded-2xl bg-surface" />,
+});
 type Opt = { value: string; label: string };
 
 export const PRIVACY_TEXT =
@@ -69,8 +77,31 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
   const asapAllowed = open && !bulk;
   const effectiveWhen = fulfilment === "delivery" ? "asap" : asapAllowed ? when : "later";
   const [nowMs] = useState(() => Date.now());
+  const saved = useLastPlace();
+  const [picked2, setPlace] = useState<Place | null>(null);
+  const place = picked2 ?? saved;
+  const [route, setRoute] = useState<{ for: string; info: RouteInfo } | null>(null);
+  const placeKey = place ? `${place.lat.toFixed(5)},${place.lng.toFixed(5)}` : "";
+  useEffect(() => {
+    if (!placeKey) return;
+    const ctrl = new AbortController();
+    const [lat, lng] = placeKey.split(",");
+    fetch(`/api/route?lat=${lat}&lng=${lng}`, { signal: ctrl.signal }).then((r) => r.json())
+      .then((info: RouteInfo) => setRoute({ for: placeKey, info })).catch(() => {});
+    return () => ctrl.abort();
+  }, [placeKey]);
+  const routeInfo = route?.for === placeKey ? route.info : null;
+  const straightKm = place ? haversineKm(CAFE, place) : 0;
+  const outside = !!place && straightKm > settings.deliveryMaxKm;
+  const moveTo = useCallback(async (p: LatLng) => {
+    setPlace({ ...p, title: "Pinned location", subtitle: "Finding the address…" });
+    try {
+      const r = await fetch(`/api/places/reverse?lat=${p.lat}&lng=${p.lng}`);
+      if (r.ok) setPlace(await r.json());
+    } catch { /* keep the pin even without an address */ }
+  }, []);
   const eta = fulfilment === "delivery" && etaModel
-    ? previewArrival({ cups, lines: lines.length, addons: lines.reduce((s, l) => s + l.addonIds.length * l.qty, 0), queueCups }, etaModel, new Date(nowMs))
+    ? previewArrival({ cups, lines: lines.length, addons: lines.reduce((s, l) => s + l.addonIds.length * l.qty, 0), queueCups, km: routeInfo?.km ?? null }, etaModel, new Date(nowMs))
     : null;
   const dayLabel = days.find((d) => d.value === day)?.label ?? "";
   const isToday = dayLabel.startsWith("Today");
@@ -85,8 +116,10 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
     if (state.error && !state.trackingToken) haptic("error");
     if (!state.trackingToken) return;
     rememberOrder(state.trackingToken);
+    if (fulfilment === "delivery" && place) rememberPlace(place);
     clear();
     if (state.error) router.push(`/track/${state.trackingToken}?upload=failed`); // no splash: there is a step left
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per result; the place at that moment is the one ordered to
   }, [state, clear, router]);
   const afterSplash = useCallback(() => {
     if (state.redirectUrl) window.location.assign(state.redirectUrl);
@@ -152,20 +185,33 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
         {fulfilment === "pickup" ? (
           <div key="pickup" className="swap-in"><Row icon={<StoreIcon />} title="Pick up at Seven Coffee & Tea" sub="Show your order code at the counter" /></div>
         ) : (
-          <div key="delivery" className="swap-in flex gap-3 p-4">
-            <span className="mt-0.5 text-brand"><PinIcon /></span>
-            <div className="flex-1">
-              <label htmlFor="address" className="text-sm font-semibold">Deliver to</label>
-              <textarea id="address" name="address" rows={2} required defaultValue={profile?.address} placeholder="House no., street, barangay, landmark"
-                className="mt-1 w-full resize-none rounded-xl bg-surface px-3 py-2 text-sm outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-brand/40" />
-              <p className="mt-1 text-xs text-muted">{settings.serviceArea} · <Peso value={settings.deliveryFee} /> delivery fee</p>
-            </div>
+          <div key="delivery" className="swap-in flex flex-col gap-3 p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold"><span className="text-brand"><PinIcon className="h-4 w-4" /></span>Deliver to</p>
+            <AddressSearch place={place} onPick={setPlace} />
+            {place && (
+              <>
+                <DeliveryMap to={place} line={routeInfo?.line} onMove={moveTo} />
+                <div key={placeKey} className="swap-in flex items-start justify-between gap-3">
+                  <p className="min-w-0 text-sm"><b className="block truncate">{place.title}</b><span className="block truncate text-xs text-muted">{place.subtitle}</span></p>
+                  {routeInfo && <span className="shrink-0 rounded-full bg-card px-2.5 py-1 text-xs font-semibold">{routeInfo.km.toFixed(1)} km</span>}
+                </div>
+                <p className="-mt-1 text-xs text-muted">Drag the pin or tap the map if it&apos;s not quite right.</p>
+              </>
+            )}
+            {outside && <p role="alert" className="swap-in rounded-xl bg-alert/10 p-3 text-sm text-alert">That address is outside our delivery area (within {settings.deliveryMaxKm} km of the shop). Pickup is still open.</p>}
+            <input name="address_details" placeholder="Unit, floor, gate or landmark (optional)" maxLength={120} defaultValue={profile?.address && !saved ? profile.address : ""}
+              className="h-11 rounded-xl bg-surface px-3 text-sm outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-brand/40" />
+            {place && <>
+              <input type="hidden" name="lat" value={place.lat} /><input type="hidden" name="lng" value={place.lng} />
+              <input type="hidden" name="address" value={[place.title, place.subtitle].filter(Boolean).join(", ")} />
+            </>}
+            <p className="text-xs text-muted">{settings.serviceArea} · <Peso value={settings.deliveryFee} /> delivery fee</p>
           </div>
         )}
         {fulfilment === "delivery" ? (
           <div key="eta" className="swap-in">
-            <Row icon={<ClockIcon />} title={eta ? <>Arrives around {CLOCK.format(eta.earliest)} – {CLOCK.format(eta.latest)}</> : "As soon as possible"}
-              sub={eta ? `About ${eta.minutes} min after payment · estimated from the queue and this shop's past deliveries` : "Delivery leaves as soon as your order is ready"} />
+            <Row icon={<ClockIcon />} title={eta && place ? <>Arrives around {CLOCK.format(eta.earliest)} – {CLOCK.format(eta.latest)}</> : "As soon as possible"}
+              sub={!place ? "Pick your address to see when it arrives" : eta ? `About ${eta.minutes} min after payment · from the queue, the distance and this shop's past deliveries` : "Delivery leaves as soon as your order is ready"} />
           </div>
         ) : (
           <div key="when" className="swap-in">
@@ -262,7 +308,7 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
           </div>
           <button className="btn-accent min-h-12 flex-1"
             onClick={(e) => { haptic("tap"); const r = e.currentTarget.getBoundingClientRect(); setOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 }); }}
-            disabled={pending || lines.length === 0 || (payPath === "qr" && !!fileError)}>
+            disabled={pending || lines.length === 0 || (payPath === "qr" && !!fileError) || (fulfilment === "delivery" && (!place || outside))}>
             {pending ? "Placing order…" : "Place order"}
           </button>
         </div>

@@ -6,7 +6,7 @@ _Last updated 2026-12-18. Branch `feat/ordering-app` (pushed to GitHub; Vercel d
 
 **Proposal work: done.** `project-basis.md`, `chapter-4-design.md` and `diagrams/*.drawio` (4.1–4.5).
 
-**App: Tasks 1–12 of 13 are done and pushed**, plus a delivery arrival estimate (GrabFood-style stage model), ASAP-only delivery and per-drink add-ons (`0008_delivery_eta.sql`). Only Task 13 (backup job, README, walk-through) and the final review are left.
+**App: Tasks 1–12 of 13 are done and pushed**, plus a delivery arrival estimate (GrabFood-style stage model), ASAP-only delivery and per-drink add-ons (`0008_delivery_eta.sql`), and map-based delivery addresses with autosuggest, route distance and a 5 km radius (`0009_map_delivery.sql`). Only Task 13 (backup job, README, walk-through) and the final review are left.
 
 | Task | What | Status |
 |---|---|---|
@@ -26,7 +26,7 @@ _Last updated 2026-12-18. Branch `feat/ordering-app` (pushed to GitHub; Vercel d
 | 13 | Backup workflow (`.github/workflows/backup.yml`, daily pg_dump, 30-day artifact), README, full walk-through | ⏳ next |
 | — | Final whole-branch review, then finish the branch | ⏳ |
 
-Tests at hand-off: **61 unit** and **51 integration** pass. Typecheck, lint and `next build` are clean.
+Tests at hand-off: **67 unit** and **56 integration** pass. Typecheck, lint and `next build` are clean.
 
 The plan (`docs/superpowers/plans/2026-12-15-seven-coffee-app.md`) has each remaining task's files, interfaces and steps. Work through it in order.
 

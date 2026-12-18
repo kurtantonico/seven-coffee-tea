@@ -7,8 +7,8 @@ import { PageTitle } from "@/components/staff/PageTitle";
 import { useToast } from "@/components/staff/Toast";
 import { saveSettings, type SettingsState } from "./actions";
 
-export function SettingsForm({ deliveryFee, serviceArea, gcashName, idleMinutes, qrUrl, bulkLead, minDown }: {
-  deliveryFee: number; serviceArea: string; gcashName: string; idleMinutes: number; qrUrl: string | null; bulkLead: number; minDown: number;
+export function SettingsForm({ deliveryFee, serviceArea, gcashName, idleMinutes, qrUrl, bulkLead, minDown, maxKm }: {
+  maxKm: number; deliveryFee: number; serviceArea: string; gcashName: string; idleMinutes: number; qrUrl: string | null; bulkLead: number; minDown: number;
 }) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveSettings, {});
   const [preview, setPreview] = useState<string | null>(null);
@@ -23,7 +23,8 @@ export function SettingsForm({ deliveryFee, serviceArea, gcashName, idleMinutes,
         <section className="tile-in flex flex-col gap-3 rounded-[28px] bg-card p-5">
           <h2 className="text-xl">Delivery</h2>
           <label><span className="label">Delivery fee (₱)</span><input name="delivery_fee" inputMode="decimal" defaultValue={(deliveryFee / 100).toString()} className="field bg-mist" /></label>
-          <label><span className="label">Service area</span><input name="service_area" defaultValue={serviceArea} className="field bg-mist" /></label>
+          <label><span className="label">Delivery radius (km from the shop)</span><input name="delivery_max_km" type="number" step="0.5" min={0.5} max={30} defaultValue={maxKm} className="field bg-mist" /></label>
+          <label><span className="label">Service area (what customers read)</span><input name="service_area" defaultValue={serviceArea} className="field bg-mist" /></label>
           <h2 className="mt-3 text-xl">Staff screens</h2>
           <label><span className="label">Log out after (minutes idle)</span><input name="idle_minutes" type="number" min={1} max={60} defaultValue={idleMinutes} className="field bg-mist" /></label>
           <p className="text-xs text-muted">Bulk orders: {bulkLead} h ahead, at least {minDown}% down (fixed by the shop&apos;s rules).</p>

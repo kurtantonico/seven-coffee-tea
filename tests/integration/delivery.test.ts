@@ -11,7 +11,8 @@ let sizeId: string;
 let addonId: string;
 
 const order = (extra: object, qty = 1, addon_ids: string[] = []) => ({
-  fulfilment: "delivery", address: "TEST 1 Street", customer_name: "TEST Delivery", customer_phone: "09171234567",
+  fulfilment: "delivery", address: "TEST 1 Street", lat: 14.6196, lng: 121.0533, km: 1.6,
+  customer_name: "TEST Delivery", customer_phone: "09171234567",
   items: [{ size_id: sizeId, addon_ids, qty }], pickup_at: "", ...extra,
 });
 
@@ -60,6 +61,39 @@ describe("delivery is as soon as possible only", () => {
   });
 });
 
+describe("map pin and delivery area", () => {
+  it("asks for a map pin on delivery orders", async () => {
+    const { error } = await svc.rpc("place_online_order", { p: order({ lat: null, lng: null }) });
+    expect(error?.message).toBe("Pick your address from the suggestions so we can find you on the map.");
+  });
+
+  it("refuses an address outside the delivery area", async () => {
+    // Alabang, Muntinlupa: about 25 km away
+    const { error } = await svc.rpc("place_online_order", { p: order({ lat: 14.4231, lng: 121.0359 }) });
+    expect(error?.message).toMatch(/^That address is outside our delivery area \(within [\d.]+ km of the shop\)\.$/);
+  });
+
+  it("keeps the pin and road distance on the order (when the shop is open)", async () => {
+    const { data, error } = await svc.rpc("place_online_order", { p: order({}) });
+    if (error) { expect(error.message).toMatch(/closed/); return; }
+    const [o] = await db()`select delivery_lat, delivery_lng, delivery_km from public.orders where id = ${data.order_id}`;
+    expect(Number(o.delivery_lat)).toBeCloseTo(14.6196, 4);
+    expect(Number(o.delivery_km)).toBeCloseTo(1.6, 3);
+  });
+
+  it("never stores a road distance shorter than the straight line", async () => {
+    const { data, error } = await svc.rpc("place_online_order", { p: order({ km: 0.1 }) });
+    if (error) { expect(error.message).toMatch(/closed/); return; }
+    const [o] = await db()`select delivery_km from public.orders where id = ${data.order_id}`;
+    expect(Number(o.delivery_km)).toBeGreaterThan(1);
+  });
+
+  it("the public settings expose the delivery radius", async () => {
+    const { data } = await anon().from("public_settings").select("delivery_max_km").single();
+    expect(Number(data?.delivery_max_km)).toBeGreaterThan(0);
+  });
+});
+
 describe("add-ons per drink", () => {
   it("admin chooses which add-ons a drink offers; the menu can read them", async () => {
     const base = { id: productId, name: TEST_DRINK, description: "Test fixture", active: true };
@@ -103,7 +137,11 @@ describe("eta_history", () => {
       expect(r.error).toBeNull();
     }
     const { data: rows } = await svc.rpc("eta_history", { p_days: 1 });
-    const row = (rows as { order_id: string; cups: number; delivered_at: string | null; received_at: string }[]).find((r) => r.order_id === id);
+    await db()`update public.orders set delivery_km = 2.2 where id = ${id}`;
+    const { data: again } = await svc.rpc("eta_history", { p_days: 1 });
+    const row = (again as { order_id: string; cups: number; km: number | null; delivered_at: string | null; received_at: string }[]).find((r) => r.order_id === id);
+    expect(Number(row?.km)).toBeCloseTo(2.2, 3);
+    void rows;
     expect(row?.cups).toBe(3);
     expect(row?.delivered_at).not.toBeNull();
     expect((await cashier.rpc("eta_history", { p_days: 1 })).error).not.toBeNull();

@@ -10,6 +10,7 @@ import { LiveRefresh } from "@/components/staff/LiveRefresh";
 import { OrderItems } from "@/components/staff/OrderItems";
 import { Empty, PageTitle } from "@/components/staff/PageTitle";
 import { useToast } from "@/components/staff/Toast";
+import { CAFE } from "@/lib/geo";
 import { haptic } from "@/lib/haptics";
 import type { StaffOrder } from "@/lib/staff-orders";
 import type { OrderStatus } from "@/lib/types";
@@ -54,8 +55,14 @@ export function HandoverClient({ orders }: { orders: StaffOrder[] }) {
                     <StatusBadge status={o.status} />
                   </div>
                   <p className="flex items-center gap-1.5 text-sm font-semibold">
-                    {pickup ? <><StoreIcon className="h-4 w-4" />Pickup</> : <><PinIcon className="h-4 w-4" /><span className="truncate">{o.address}</span></>}
+                    {pickup ? <><StoreIcon className="h-4 w-4" />Pickup</> : <><PinIcon className="h-4 w-4 shrink-0" /><span className="truncate">{o.address}</span></>}
                   </p>
+                  {o.dropoff && (
+                    <a href={`https://www.google.com/maps/dir/?api=1&origin=${CAFE.lat},${CAFE.lng}&destination=${o.dropoff.lat},${o.dropoff.lng}&travelmode=two-wheeler`}
+                      target="_blank" rel="noopener noreferrer" className="press -mt-1 flex w-fit items-center gap-1.5 rounded-full bg-mist px-3 py-1.5 text-sm font-semibold">
+                      Directions{o.dropoff.km != null && ` · ${o.dropoff.km.toFixed(1)} km`}
+                    </a>
+                  )}
                   <div className="rounded-2xl bg-mist/70 p-3"><OrderItems items={o.items} /></div>
                   <div className="mt-auto flex flex-col gap-2">
                     {due > 0 ? (

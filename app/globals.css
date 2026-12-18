@@ -215,6 +215,28 @@ body {
 }
 @keyframes fade { from { opacity: 0; } }
 
+
+/* ---------- Maps ---------- */
+/* Suggestions drop in under the address box; rows follow a few ms apart. */
+.suggest { transform-origin: top; animation: suggest 180ms var(--ease-out) both; }
+@keyframes suggest { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+.suggest-row { animation: rise 220ms var(--ease-out) var(--d, 0ms) both; transition: background-color 120ms ease; }
+.map-in { animation: fade 400ms var(--ease-out) both; }
+.map-pin { cursor: grab; }
+.map-pin-cafe { display: flex; height: 34px; width: 34px; align-items: center; justify-content: center; border-radius: 9999px;
+  background: var(--black); color: var(--white); font-weight: 700; box-shadow: 0 0 0 3px var(--white), 0 6px 14px rgb(0 0 0 / 0.25); }
+/* The customer's pin drops in from above and lands with a small settle. */
+.map-pin-drop { position: relative; display: block; height: 30px; width: 30px; border-radius: 9999px 9999px 9999px 0; transform: rotate(-45deg);
+  background: var(--green-600); box-shadow: 0 0 0 3px var(--white), 0 6px 14px rgb(0 0 0 / 0.25);
+  animation: pin-drop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.map-pin-drop > span { position: absolute; inset: 9px; border-radius: 9999px; background: var(--white); }
+@keyframes pin-drop { from { opacity: 0; transform: translateY(-18px) rotate(-45deg); } }
+.maplibregl-ctrl-attrib { font-size: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .suggest, .suggest-row, .map-in { animation-name: fade; }
+  .map-pin-drop { animation: none; }
+}
+
 /* ---------- Staff screens ---------- */
 /* A card that leaves (order started, payment checked) folds away: it fades and shrinks a
    touch while the list closes the gap, so the next card slides up instead of jumping. */

@@ -8,7 +8,9 @@
  *   busy the bar was (cups already in the queue) and the time (peak hours, weekends). The
  *   prior weights below are a barista's rule of thumb, so a new shop with no history still
  *   gets a sensible estimate, and real history pulls the weights toward what actually happens.
- * - Hand-off and travel are learned averages, shrunk toward a prior while there are few samples.
+ * - Hand-off is a learned average, shrunk toward a prior while there are few samples.
+ * - The ride is a second Bayesian ridge regression on road distance (from the customer's map
+ *   pin, routed from the café) and rush hour, so a far address gets a later arrival.
  * - While the order moves along, time already spent in a stage is taken off, and the range narrows.
  *
  * Pure functions only, so it is unit tested; `lib/eta-server.ts` feeds it the history.
@@ -22,14 +24,18 @@ const MIN = 60_000;
 export const PRIOR_PREP = [3, 1.5, 0.3, 0.5, 0.6, 2, 1];
 const PRIOR_PREP_SIGMA = 3;
 const PRIOR_HANDOFF = { mean: 3, sigma: 2 };
-const PRIOR_TRAVEL = { mean: 15, sigma: 5 };
+/** Prior ride weights (minutes): [bias (parking, finding the gate), per road km, rush hour]. */
+export const PRIOR_TRAVEL = [5, 3, 4];
+const PRIOR_TRAVEL_SIGMA = 5;
+/** Used when an order has no map pin (older orders): a typical trip in the shop's area. */
+export const TYPICAL_KM = 2.5;
 const RIDGE_LAMBDA = 4;
 const MAX_STAGE_MIN = 180; // longer than this is a forgotten status, not a real duration
 
-export type EtaFeatures = { cups: number; lines: number; addons: number; queueCups: number; at: Date };
+export type EtaFeatures = { cups: number; lines: number; addons: number; queueCups: number; at: Date; km?: number | null };
 export type Duration = { mean: number; sigma: number; n: number };
 export type Regression = { w: number[]; sigma: number; n: number };
-export type EtaModel = { prep: Regression; handoff: Duration; travel: Duration; trainedOn: number };
+export type EtaModel = { prep: Regression; handoff: Duration; travel: Regression; trainedOn: number };
 
 export type EtaSample = EtaFeatures & {
   fulfilment: Fulfilment; receivedAt: Date | null; readyAt: Date | null; outAt: Date | null; deliveredAt: Date | null;
@@ -52,6 +58,11 @@ function manilaClock(d: Date) {
 
 /** Morning, lunch and after-work rushes. */
 const isPeak = (hour: number) => (hour >= 7 && hour < 9) || (hour >= 12 && hour < 14) || (hour >= 17 && hour < 19);
+
+/** Ride features: [bias, road km, rush hour]. */
+export function travelVector(km: number | null | undefined, at: Date): number[] {
+  return [1, km ?? TYPICAL_KM, isPeak(manilaClock(at).hour) ? 1 : 0];
+}
 
 export function featureVector(f: EtaFeatures): number[] {
   const { hour, weekday } = manilaClock(f.at);
@@ -116,7 +127,8 @@ const usable = (m: number | null): m is number => m !== null && m > 0 && m <= MA
 /** Trains the three stages from finished orders. Pickup orders teach preparation too. */
 export function trainEta(samples: EtaSample[]): EtaModel {
   const X: number[][] = [], y: number[] = [];
-  const handoff: number[] = [], travel: number[] = [];
+  const handoff: number[] = [];
+  const TX: number[][] = [], ty: number[] = [];
   for (const s of samples) {
     const prep = minutesBetween(s.receivedAt, s.readyAt);
     if (usable(prep)) { X.push(featureVector({ ...s, at: s.receivedAt ?? s.at })); y.push(prep); }
@@ -124,19 +136,25 @@ export function trainEta(samples: EtaSample[]): EtaModel {
     const h = minutesBetween(s.readyAt, s.outAt);
     if (usable(h)) handoff.push(h);
     const t = minutesBetween(s.outAt, s.deliveredAt);
-    if (usable(t)) travel.push(t);
+    if (usable(t)) { TX.push(travelVector(s.km, s.outAt!)); ty.push(t); }
   }
   return {
     prep: fitBayesRidge(X, y, PRIOR_PREP, RIDGE_LAMBDA, PRIOR_PREP_SIGMA),
     handoff: fitDuration(handoff, PRIOR_HANDOFF.mean, PRIOR_HANDOFF.sigma),
-    travel: fitDuration(travel, PRIOR_TRAVEL.mean, PRIOR_TRAVEL.sigma),
-    trainedOn: travel.length,
+    travel: fitBayesRidge(TX, ty, PRIOR_TRAVEL, 2, PRIOR_TRAVEL_SIGMA),
+    trainedOn: ty.length,
   };
 }
 
 export function predictPrep(model: EtaModel, f: EtaFeatures): number {
   const x = featureVector(f);
   return Math.max(2, x.reduce((s, v, i) => s + v * model.prep.w[i], 0));
+}
+
+/** Minutes for the ride, from road distance and the time the rider leaves. */
+export function predictTravel(model: EtaModel, km: number | null | undefined, at: Date): number {
+  const x = travelVector(km, at);
+  return Math.max(3, x.reduce((s, v, i) => s + v * model.travel.w[i], 0));
 }
 
 const ACTIVE: OrderStatus[] = ["received", "preparing", "ready", "out_for_delivery"];
@@ -155,14 +173,18 @@ export function estimateArrival(input: EtaInput, model: EtaModel, now: Date): Et
   const prep = status === "received" || status === "preparing" ? Math.max(1, fullPrep - since(input.receivedAt)) : 0;
   const handoff = status === "ready" ? Math.max(1, model.handoff.mean - since(input.readyAt))
     : status === "out_for_delivery" ? 0 : model.handoff.mean;
-  const travel = status === "out_for_delivery" ? Math.max(2, model.travel.mean - since(input.outAt)) : model.travel.mean;
+  // The ride is predicted for when the rider leaves (rush hour matters), from the road distance.
+  const leaves = status === "out_for_delivery" && input.outAt ? input.outAt
+    : new Date(now.getTime() + (prep + handoff) * MIN);
+  const fullTravel = predictTravel(model, input.km, leaves);
+  const travel = status === "out_for_delivery" ? Math.max(2, fullTravel - since(input.outAt)) : fullTravel;
 
   // Uncertainty shrinks with the share of each stage still to go.
   const share = (left: number, full: number) => (left <= 0 ? 0 : Math.min(1, Math.max(0.3, left / full)));
   const sigma = Math.sqrt(
     (model.prep.sigma * share(prep, fullPrep)) ** 2 +
     (model.handoff.sigma * share(handoff, model.handoff.mean)) ** 2 +
-    (model.travel.sigma * share(travel, model.travel.mean)) ** 2,
+    (model.travel.sigma * share(travel, fullTravel)) ** 2,
   );
   const total = prep + handoff + travel;
   const band = Math.max(2, 1.28 * sigma); // ~80% of arrivals fall inside the range

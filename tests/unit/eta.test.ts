@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  estimateArrival, featureVector, fitBayesRidge, fitDuration, PRIOR_PREP, trainEta, type EtaSample,
+  estimateArrival, featureVector, fitBayesRidge, fitDuration, predictTravel, PRIOR_PREP, trainEta, type EtaSample,
 } from "@/lib/eta";
 
 const base = { cups: 2, lines: 1, addons: 0, queueCups: 0, at: new Date("2026-12-15T10:00:00+08:00") };
@@ -63,6 +63,12 @@ describe("estimateArrival", () => {
     expect(e.earliest.getTime()).toBeGreaterThanOrEqual(now.getTime());
   });
 
+  it("a farther address means a later arrival", () => {
+    const near = estimateArrival({ ...base, km: 1, fulfilment: "delivery", status: "received", receivedAt: now }, model, now)!;
+    const far = estimateArrival({ ...base, km: 6, fulfilment: "delivery", status: "received", receivedAt: now }, model, now)!;
+    expect(far.parts.travel - near.parts.travel).toBeGreaterThan(10);
+  });
+
   it("more cups and a busier queue mean a later arrival", () => {
     const small = estimateArrival({ ...base, fulfilment: "delivery", status: "received", receivedAt: now }, model, now)!;
     const big = estimateArrival({ ...base, cups: 8, queueCups: 12, fulfilment: "delivery", status: "received", receivedAt: now }, model, now)!;
@@ -74,7 +80,7 @@ describe("estimateArrival", () => {
     const e = estimateArrival({ ...base, fulfilment: "delivery", status: "out_for_delivery", receivedAt: new Date(now.getTime() - 30 * 60_000), outAt: left }, model, now)!;
     expect(e.parts.prep).toBe(0);
     expect(e.parts.handoff).toBe(0);
-    expect(e.parts.travel).toBeCloseTo(model.travel.mean - 5, 5);
+    expect(e.parts.travel).toBeCloseTo(predictTravel(model, 2.5, left) - 5, 5);
   });
 
   it("never says it has already arrived while the order is still out", () => {
@@ -85,15 +91,28 @@ describe("estimateArrival", () => {
 });
 
 describe("trainEta", () => {
+  it("learns minutes per km from deliveries at different distances", () => {
+    const t0 = new Date("2026-12-15T10:00:00+08:00").getTime();
+    const samples: EtaSample[] = Array.from({ length: 80 }, (_, i) => {
+      const km = 1 + (i % 6);
+      return { fulfilment: "delivery" as const, cups: 1, lines: 1, addons: 0, queueCups: 0, km, at: new Date(t0),
+        receivedAt: new Date(t0), readyAt: new Date(t0 + 5 * 60_000), outAt: new Date(t0 + 7 * 60_000),
+        deliveredAt: new Date(t0 + (7 + 4 + 5 * km) * 60_000) };
+    });
+    const m = trainEta(samples);
+    const at = new Date("2026-12-15T10:00:00+08:00");
+    expect(predictTravel(m, 5, at) - predictTravel(m, 1, at)).toBeCloseTo(20, 0);
+  });
+
   it("learns that this shop's riders take longer than the prior", () => {
     const t0 = new Date("2026-12-15T10:00:00+08:00").getTime();
     const samples: EtaSample[] = Array.from({ length: 60 }, (_, i) => ({
-      fulfilment: "delivery", cups: 2, lines: 1, addons: 0, queueCups: 0,
+      fulfilment: "delivery", cups: 2, lines: 1, addons: 0, queueCups: 0, km: 2,
       at: new Date(t0 + i * 3600_000), receivedAt: new Date(t0), readyAt: new Date(t0 + 8 * 60_000),
       outAt: new Date(t0 + 10 * 60_000), deliveredAt: new Date(t0 + 40 * 60_000),
     }));
     const m = trainEta(samples);
-    expect(m.travel.mean).toBeGreaterThan(25);
+    expect(predictTravel(m, 2, new Date("2026-12-15T10:00:00+08:00"))).toBeGreaterThan(25);
     expect(m.trainedOn).toBe(60);
   });
 });

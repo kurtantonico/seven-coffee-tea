@@ -73,7 +73,7 @@ describe("place_online_order", () => {
     await expect(place(onlineOrder([{ size_id: americanoReg, qty: 1 }], { fulfilment: "delivery" })))
       .rejects.toThrow("Enter a delivery address.");
     // Delivery is as soon as possible only, so this depends on the shop being open right now.
-    const asap = onlineOrder([{ size_id: americanoReg, qty: 1 }], { fulfilment: "delivery", address: "TEST 1 Street", pickup_at: "" });
+    const asap = onlineOrder([{ size_id: americanoReg, qty: 1 }], { fulfilment: "delivery", address: "TEST 1 Street", pickup_at: "", lat: 14.6196, lng: 121.0533, km: 1.7 });
     if (isWithinShopHours(new Date())) {
       expect((await place(asap)).total).toBe(12000 + 5000);
     } else {

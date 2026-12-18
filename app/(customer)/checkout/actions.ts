@@ -6,6 +6,7 @@ import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { submitProof } from "@/lib/proof-server";
 import { cupCount, isBulk, validateCups, validateDelivery, validatePickupTime } from "@/lib/rules";
+import { routeFromCafe } from "@/lib/maps-server";
 import { manilaInstant } from "@/lib/slots";
 
 export type CheckoutResult = { error?: string; trackingToken?: string; redirectUrl?: string; code?: string };
@@ -21,6 +22,9 @@ const inputSchema = z.object({
   day: z.string().optional(),
   time: z.string().optional(),
   address: z.string().trim().max(300).optional(),
+  addressDetails: z.string().trim().max(120).optional(),
+  lat: z.coerce.number().min(-90).max(90).optional(),
+  lng: z.coerce.number().min(-180).max(180).optional(),
   name: z.string().trim().min(1, "Enter your name.").max(80),
   phone: z.string().trim().regex(/^(09|\+639)\d{9}$/, "Enter a mobile number like 09171234567."),
   lines: z.array(lineSchema).min(1, "Add at least one drink."),
@@ -40,6 +44,8 @@ export async function placeOnlineOrder(_prev: CheckoutResult, form: FormData): P
   const parsed = inputSchema.safeParse({
     fulfilment: form.get("fulfilment"), when: form.get("when"), day: form.get("day") ?? undefined,
     time: form.get("time") ?? undefined, address: form.get("address") ?? undefined, name: form.get("name"),
+    addressDetails: form.get("address_details") ?? undefined,
+    lat: form.get("lat") || undefined, lng: form.get("lng") || undefined,
     phone: form.get("phone"), lines, payPath: form.get("payPath"), payAmount: form.get("payAmount") ?? "full",
     reference: form.get("reference") ?? undefined, privacy: form.get("privacy"),
   });
@@ -50,6 +56,9 @@ export async function placeOnlineOrder(_prev: CheckoutResult, form: FormData): P
   const cups = cupCount(p.lines);
   const cupError = validateCups(cups);
   if (cupError) return { error: cupError };
+  if (p.fulfilment === "delivery" && (p.lat === undefined || p.lng === undefined)) {
+    return { error: "Pick your address from the suggestions so we can find you on the map." };
+  }
   if (p.fulfilment === "delivery" && !p.address) return { error: "Enter a delivery address." };
   if (p.fulfilment === "delivery") {
     const deliveryError = validateDelivery(p.when, isBulk(cups));
@@ -68,12 +77,19 @@ export async function placeOnlineOrder(_prev: CheckoutResult, form: FormData): P
   const file = proof instanceof File && proof.size > 0 ? proof : null;
   if (p.payPath === "qr" && !file) return { error: "Please attach a screenshot of your GCash payment." };
 
+  // Road distance from the café, worked out here rather than trusted from the browser.
+  const route = p.fulfilment === "delivery" ? await routeFromCafe({ lat: p.lat!, lng: p.lng! }) : null;
+  const fullAddress = [p.addressDetails, p.address].filter(Boolean).join(", ");
+
   const db = createAdminSupabase();
   const { data, error } = await db.rpc("place_online_order", {
     p: {
       fulfilment: p.fulfilment,
       pickup_at: pickupAt?.toISOString() ?? "",
-      address: p.fulfilment === "delivery" ? p.address : "",
+      address: p.fulfilment === "delivery" ? fullAddress : "",
+      lat: p.fulfilment === "delivery" ? p.lat : null,
+      lng: p.fulfilment === "delivery" ? p.lng : null,
+      km: route ? Math.round(route.km * 100) / 100 : null,
       customer_name: p.name,
       customer_phone: p.phone,
       items: p.lines.map((l) => ({ size_id: l.sizeId, addon_ids: l.addonIds, qty: l.qty })),
@@ -87,7 +103,7 @@ export async function placeOnlineOrder(_prev: CheckoutResult, form: FormData): P
   const me = await getCustomer();
   if (me) {
     await db.rpc("link_order_to_customer", { p_order: order.order_id, p_customer: me.id });
-    const address = p.fulfilment === "delivery" && p.address ? p.address : me.address;
+    const address = p.fulfilment === "delivery" && p.address ? fullAddress : me.address;
     if (!me.phone || address !== me.address || !me.fullName) {
       const supabase = await createServerSupabase();
       await supabase.rpc("save_my_profile", { p_name: me.fullName || p.name, p_phone: me.phone || p.phone, p_address: address });

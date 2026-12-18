@@ -4,7 +4,7 @@ import { publicImageUrl } from "./menu";
 
 export type PublicSettings = {
   deliveryFee: number; serviceArea: string; bulkLeadHours: number; minDownPercent: number;
-  gcashName: string; gcashQrUrl: string | null;
+  gcashName: string; gcashQrUrl: string | null; deliveryMaxKm: number;
 };
 
 export async function getPublicSettings(): Promise<PublicSettings> {
@@ -16,5 +16,6 @@ export async function getPublicSettings(): Promise<PublicSettings> {
   return {
     deliveryFee: data.delivery_fee, serviceArea: data.service_area, bulkLeadHours: data.bulk_lead_hours,
     minDownPercent: data.min_down_percent, gcashName: data.gcash_name, gcashQrUrl: publicImageUrl(data.gcash_qr_path),
+    deliveryMaxKm: Number(data.delivery_max_km ?? 5),
   };
 }

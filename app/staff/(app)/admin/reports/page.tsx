@@ -1,5 +1,5 @@
 import { requireStaff } from "@/lib/auth";
-import { predictPrep } from "@/lib/eta";
+import { predictPrep, predictTravel } from "@/lib/eta";
 import { getEtaModel } from "@/lib/eta-server";
 import { manilaDay } from "@/lib/rules";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -22,7 +22,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const eta = model && {
     trainedOn: model.trainedOn, prepSamples: model.prep.n,
     prep2: Math.round(predictPrep(model, { cups: 2, lines: 1, addons: 0, queueCups: 0, at: new Date(`${today}T10:00:00+08:00`) })),
-    handoff: Math.round(model.handoff.mean), travel: Math.round(model.travel.mean), travelSpread: Math.round(model.travel.sigma),
+    handoff: Math.round(model.handoff.mean), travel: Math.round(predictTravel(model, 2.5, new Date(`${today}T10:00:00+08:00`))), perKm: Math.round(model.travel.w[1] * 10) / 10, travelSpread: Math.round(model.travel.sigma),
   };
   return (
     <ReportsClient key={day} day={day} today={today} summary={summary.data as Summary}

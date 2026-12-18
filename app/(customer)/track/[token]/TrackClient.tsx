@@ -1,6 +1,8 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import type { RouteInfo } from "@/lib/geo";
 import { Peso } from "@/components/Peso";
 import { STATUS_LABEL, StatusBadge } from "@/components/StatusBadge";
 import { validateProofFile } from "@/lib/proof";
@@ -8,6 +10,7 @@ import type { TrackedOrder } from "@/lib/tracking";
 import type { OrderStatus } from "@/lib/types";
 
 type View = Omit<TrackedOrder, "orderId">;
+const DeliveryMap = dynamic(() => import("@/components/DeliveryMap").then((m) => m.DeliveryMap), { ssr: false });
 
 const PICKUP_STEPS: OrderStatus[] = ["received", "preparing", "ready", "picked_up"];
 const DELIVERY_STEPS: OrderStatus[] = ["received", "preparing", "ready", "out_for_delivery", "delivered"];
@@ -41,6 +44,7 @@ export function TrackClient({ token, initial, uploadFailed }: { token: string; i
       </div>
 
       {order.eta && <ArrivalCard eta={order.eta} status={order.status} />}
+      {order.dropoff && !["delivered", "cancelled"].includes(order.status) && <RouteMap to={order.dropoff} />}
       {order.fulfilment === "delivery" && ["awaiting_payment", "awaiting_verification"].includes(order.status) && (
         <p className="card text-sm text-muted">Your arrival time shows here once the payment is confirmed.</p>
       )}
@@ -115,6 +119,17 @@ function ArrivalCard({ eta, status }: { eta: NonNullable<View["eta"]>; status: O
       </p>
     </section>
   );
+}
+
+/** The café, the delivery pin and the road between them. */
+function RouteMap({ to }: { to: { lat: number; lng: number } }) {
+  const [line, setLine] = useState<RouteInfo["line"]>(null);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(`/api/route?lat=${to.lat}&lng=${to.lng}`, { signal: ctrl.signal }).then((r) => r.json()).then((r: RouteInfo) => setLine(r.line)).catch(() => {});
+    return () => ctrl.abort();
+  }, [to.lat, to.lng]);
+  return <DeliveryMap to={to} line={line} className="h-56" />;
 }
 
 function ReUpload({ token, order, reason, onDone }: { token: string; order: View; reason: string | null; onDone: () => void }) {

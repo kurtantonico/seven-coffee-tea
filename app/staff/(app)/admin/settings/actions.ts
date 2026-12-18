@@ -18,6 +18,7 @@ export async function saveSettings(_: SettingsState, form: FormData): Promise<Se
     service_area: String(form.get("service_area") ?? ""),
     gcash_name: String(form.get("gcash_name") ?? ""),
     idle_minutes: Number(form.get("idle_minutes")),
+    delivery_max_km: Number(form.get("delivery_max_km")),
   };
   const qr = form.get("gcash_qr");
   if (qr instanceof File && qr.size > 0) {

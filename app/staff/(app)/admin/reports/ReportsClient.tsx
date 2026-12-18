@@ -31,7 +31,7 @@ function shift(day: string, by: number) {
 }
 
 /** Daily summary for a Manila day: sales by method, expenses, net and the GCash check. */
-export type EtaSummary = { trainedOn: number; prepSamples: number; prep2: number; handoff: number; travel: number; travelSpread: number } | null;
+export type EtaSummary = { trainedOn: number; prepSamples: number; prep2: number; handoff: number; travel: number; perKm: number; travelSpread: number } | null;
 
 export function ReportsClient({ day, today, summary, expenses, recon, eta }: {
   day: string; today: string; summary: Summary; expenses: { id: string; purpose: string; amount: number }[]; recon: Recon; eta: EtaSummary;
@@ -87,7 +87,7 @@ export function ReportsClient({ day, today, summary, expenses, recon, eta }: {
             <div className="mt-4 grid grid-cols-3 gap-3">
               <Stat label="Make 2 cups" value={`${eta.prep2} min`} tone="bg-mist" />
               <Stat label="Hand-off" value={`${eta.handoff} min`} tone="bg-mist" delay={50} />
-              <Stat label="Ride" value={`${eta.travel} min`} sub={`± ${eta.travelSpread} min`} tone="bg-mist" delay={100} />
+              <Stat label="Ride (2.5 km)" value={`${eta.travel} min`} sub={`${eta.perKm} min per km · ± ${eta.travelSpread} min`} tone="bg-mist" delay={100} />
             </div>
           </section>
         )}
