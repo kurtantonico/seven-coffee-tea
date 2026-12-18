@@ -14,18 +14,18 @@ function appStyle(): Promise<StyleSpecification> {
     const css = getComputedStyle(document.documentElement);
     const v = (name: string) => css.getPropertyValue(name).trim();
     const paint: Record<string, Record<string, string | number>> = {
-      background: { "background-color": v("--white") },
-      park: { "fill-color": v("--mint-200"), "fill-opacity": 0.9 },
-      landcover_wood: { "fill-color": v("--mint-200"), "fill-opacity": 0.6 },
-      water: { "fill-color": v("--sky-200") },
-      waterway: { "line-color": v("--sky-200") },
-      landuse_residential: { "fill-color": v("--gray-50") },
-      building: { "fill-color": v("--gray-100"), "fill-outline-color": v("--gray-100") },
-      highway_minor: { "line-color": v("--gray-100") },
-      highway_major_casing: { "line-color": v("--gray-300") },
+      background: { "background-color": v("--oat-50") },
+      park: { "fill-color": v("--sage-200"), "fill-opacity": 0.9 },
+      landcover_wood: { "fill-color": v("--sage-200"), "fill-opacity": 0.6 },
+      water: { "fill-color": v("--teal-100") },
+      waterway: { "line-color": v("--teal-100") },
+      landuse_residential: { "fill-color": v("--cream-100") },
+      building: { "fill-color": v("--cream-200"), "fill-outline-color": v("--cream-200") },
+      highway_minor: { "line-color": v("--cream-200") },
+      highway_major_casing: { "line-color": v("--cream-300") },
       highway_major_inner: { "line-color": v("--white") },
-      highway_major_subtle: { "line-color": v("--gray-100") },
-      highway_motorway_casing: { "line-color": v("--gray-300") },
+      highway_major_subtle: { "line-color": v("--cream-200") },
+      highway_motorway_casing: { "line-color": v("--cream-300") },
       highway_motorway_inner: { "line-color": v("--butter-200") },
       highway_motorway_subtle: { "line-color": v("--butter-200") },
     };
@@ -33,9 +33,9 @@ function appStyle(): Promise<StyleSpecification> {
       const p = paint[layer.id];
       if (p) layer.paint = { ...(layer.paint ?? {}), ...p } as never;
       if (layer.type === "symbol") {
-        layer.paint = { ...(layer.paint ?? {}), "text-color": v("--gray-500"), "text-halo-color": v("--white"), "text-halo-width": 1.5 } as never;
+        layer.paint = { ...(layer.paint ?? {}), "text-color": v("--slate-500"), "text-halo-color": v("--oat-50"), "text-halo-width": 1.5 } as never;
       }
-      if (layer.id.startsWith("railway")) layer.paint = { ...(layer.paint ?? {}), "line-color": v("--gray-300") } as never;
+      if (layer.id.startsWith("railway")) layer.paint = { ...(layer.paint ?? {}), "line-color": v("--cream-300") } as never;
     }
     return style;
   }).catch((e) => { styleCache = null; throw e; });
@@ -86,7 +86,7 @@ export function DeliveryMap({ to, line, onMove, className = "h-52" }: {
           const css = getComputedStyle(document.documentElement);
           m.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
           m.addLayer({ id: "route-casing", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": css.getPropertyValue("--white").trim(), "line-width": 8 } });
-          m.addLayer({ id: "route", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": css.getPropertyValue("--black").trim(), "line-width": 4, "line-opacity": 0 , "line-opacity-transition": { duration: 400, delay: 0 } } });
+          m.addLayer({ id: "route", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": css.getPropertyValue("--teal-900").trim(), "line-width": 4, "line-opacity": 0 , "line-opacity-transition": { duration: 400, delay: 0 } } });
           m.fire("routeready");
         });
         map.current = m; drop.current = d;

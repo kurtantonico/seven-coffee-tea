@@ -66,7 +66,7 @@ export function QueueClient({ orders, low }: { orders: StaffOrder[]; low: { name
     return (
       <li key={`${o.id}:${o.status}`}>
         <Fold leaving={leaving.includes(`${o.id}:${o.status}`)}>
-          <article className={`tile-in flex flex-col gap-3 rounded-[28px] bg-mist p-4 shadow-[0_0_0_1px_rgb(18_18_18/0.06)] ${fresh.includes(o.id) ? "arrive" : ""}`}
+          <article className={`tile-in flex flex-col gap-3 rounded-[28px] bg-mist p-4 shadow-[0_0_0_1px_rgb(17_22_22/0.06)] ${fresh.includes(o.id) ? "arrive" : ""}`}
             style={{ "--d": `${Math.min(i, 6) * 50}ms` } as React.CSSProperties}>
             <div className="flex items-start justify-between gap-2">
               <div>

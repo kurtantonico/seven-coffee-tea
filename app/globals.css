@@ -1,26 +1,30 @@
 @import "tailwindcss";
 
-/* ---------- Layer 1: primitives (raw values from the reference palette) ---------- */
+/* ---------- Layer 1: primitives (the Seven brand palette, anchored on Deep Café Teal) ---------- */
 :root {
-  /* Sampled from the reference: white screens, black nav/cart sheet, orange accent, pastel tiles. */
-  --white: #ffffff;
-  --gray-50: #f6f7f9;     /* search pill, chips, cards */
-  --gray-100: #eef0f3;    /* raised controls, inputs */
-  --gray-300: #d9dde3;
-  --gray-500: #8b919b;    /* secondary text */
-  --black: #121212;       /* text, selected pill, nav bar, cart sheet, buttons */
-  --orange-400: #f58a4b;  /* centre action button, live dot */
-  --orange-600: #d9692c;
-  --peach-200: #fdd9b5;
-  --pink-200: #fbd5de;
-  --sky-200: #d3e8fb;
-  --lavender-200: #dcd6fb;
-  --butter-200: #fcecb0;
-  --mint-200: #d4f3dc;
-  --green-600: #1f9d55;
-  --teal-800: #034c53;    /* the shop's logo teal */
-  --coffee-600: #6f4a2f;  /* espresso drops in the add-on shower */
-  --red-500: #e5484d;
+  /* Brand teal foundation */
+  --teal-900: #034c4d;      /* Deep Café Teal: primary buttons, selection, basket, logo */
+  --jade-700: #0e6d6d;      /* Brewed Jade: secondary action, active toggles, progress */
+  --teal-100: #d5ebe9;      /* Mist Teal: soft tint, selected badges, subtle backgrounds */
+  /* Coffee & milk tea neutrals */
+  --charcoal-900: #111616;  /* Espresso Charcoal: text, bottom nav, dark pills */
+  --slate-500: #5a6464;     /* Slate Roast: secondary text, inactive icons */
+  --cream-100: #f2ede4;     /* Steamed Cream: search, cards, inactive pills */
+  --cream-200: #e9e2d6;     /* one step deeper: inputs on cream cards */
+  --cream-300: #ddd4c5;     /* hairlines, map road casings */
+  --oat-50: #faf8f5;        /* Oat Milk White: app background */
+  --white: #ffffff;         /* pure white: milk drops, map highlights */
+  /* Drink category pastels */
+  --peach-200: #f5dfc8;     /* Spanish Latte Peach: coffee */
+  --rose-200: #f2d8dd;      /* Rose Milk Tea Blush: milk tea */
+  --sage-200: #dce8ce;      /* Matcha Oat Sage: matcha, tea */
+  --taro-200: #e2ddf0;      /* Taro Ube Mist: frappes, specials */
+  --butter-200: #f3e6c4;    /* warm butter, softened to sit with the cream */
+  /* Warm accent */
+  --caramel-500: #d97d48;   /* Burnt Caramel: badges, live dot, promo alerts */
+  --caramel-600: #b8612f;
+  --coffee-600: #6f4a2f;    /* espresso drops in the add-on shower */
+  --red-500: #d64545;       /* errors */
 
 /* Motion tokens (Emil Kowalski's curves). */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -29,36 +33,37 @@
 }
 
 /* .theme-light was the white checkout scope; the whole app is light now. */
-.theme-light .card { box-shadow: 0 0 0 1px rgb(18 18 18 / 0.05); }
+.theme-light .card { box-shadow: 0 0 0 1px rgb(17 22 22 / 0.05); }
 
 /* ---------- Layer 2: semantic tokens (what each colour is for) ---------- */
 @theme inline {
-  --color-mist: var(--white);          /* page background; white text on black */
-  --color-card: var(--gray-50);        /* cards, search, chips */
-  --color-surface: var(--gray-100);    /* inputs, raised controls */
-  --color-ink: var(--black);           /* text; also the black pill / buttons / nav */
-  --color-muted: var(--gray-500);      /* secondary text */
-  --color-brand: var(--black);         /* selection: chosen pill, radio, basket bar */
-  --color-lime: var(--orange-400);     /* accent: centre button, live dot, highlights */
-  --color-gold: var(--orange-600);
+  --color-mist: var(--oat-50);         /* page background; light text on dark */
+  --color-card: var(--cream-100);        /* cards, search, chips */
+  --color-surface: var(--cream-200);    /* inputs, raised controls */
+  --color-ink: var(--charcoal-900);    /* text, bottom nav, dark pills, cart sheet */
+  --color-muted: var(--slate-500);      /* secondary text */
+  --color-brand: var(--teal-900);      /* selection and primary actions: chosen pill, radio, main buttons */
+  --color-lime: var(--caramel-500);    /* warm accent: badges, live dot, promo highlights */
+  --color-gold: var(--caramel-600);
   --color-peach: var(--peach-200);
-  --color-blush: var(--pink-200);
-  --color-sky: var(--sky-200);
-  --color-lavender: var(--lavender-200);
+  --color-blush: var(--rose-200);
+  --color-sky: var(--teal-100);
+  --color-lavender: var(--taro-200);
   --color-olive: var(--butter-200);
-  --color-mint: var(--mint-200);
-  --color-leaf: var(--green-600);      /* success / progress */
-  --color-pine: var(--teal-800);       /* brand teal: basket button, profile art */
+  --color-mint: var(--sage-200);
+  --color-leaf: var(--jade-700);       /* success / progress / active toggles */
+  --color-tint: var(--teal-100);       /* soft teal tint: selected badges, subtle panels */
+  --color-pine: var(--teal-900);       /* brand teal: basket button, profile art */
   --color-alert: var(--red-500);
   --font-sans: var(--font-jakarta);
   --font-display: var(--font-jakarta);
 }
 
 body {
-  color: var(--black);
+  color: var(--charcoal-900);
   font-family: var(--font-jakarta), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
-  background: var(--white);
+  background: var(--oat-50);
 }
 
 /* Condensed bold display headings, as in the reference. */
@@ -83,7 +88,7 @@ body {
   transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease;
   &:active { transform: scale(0.96); }
 }
-@utility btn-primary { @apply btn min-h-14 bg-ink text-lg font-medium text-mist; }
+@utility btn-primary { @apply btn min-h-14 bg-brand text-lg font-medium text-mist; }
 @utility btn-accent { @apply btn bg-brand text-mist; }
 @utility btn-ghost { @apply btn bg-card text-ink; }
 @utility btn-danger { @apply btn bg-alert text-mist; }
@@ -236,15 +241,15 @@ body {
 @keyframes stage-word { from { opacity: 0; transform: translateX(var(--from, -24px)); } }
 /* Add-on shower: pieces start above the photo and fall into the cup (WAAPI moves them). */
 .shower-piece { position: absolute; top: -6%; display: block; opacity: 0; will-change: transform, opacity; }
-.shower-pearls { height: 12px; width: 12px; border-radius: 9999px; background: var(--black);
+.shower-pearls { height: 12px; width: 12px; border-radius: 9999px; background: var(--charcoal-900);
   box-shadow: inset -2px -2px 0 rgb(255 255 255 / 0.12), inset 2px 2px 0 rgb(255 255 255 / 0.28); }
 .shower-shot { height: 12px; width: 9px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: var(--coffee-600); }
 .shower-milk { height: 12px; width: 9px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: var(--white);
-  box-shadow: 0 0 0 1px rgb(18 18 18 / 0.08), 0 2px 4px rgb(18 18 18 / 0.12); }
+  box-shadow: 0 0 0 1px rgb(17 22 22 / 0.08), 0 2px 4px rgb(17 22 22 / 0.12); }
 .shower-cream { height: 16px; width: 18px; border-radius: 9999px 9999px 7px 7px; background: var(--white);
-  box-shadow: 0 0 0 1px rgb(18 18 18 / 0.06), 0 3px 6px rgb(18 18 18 / 0.12); }
-.shower-drizzle { height: 18px; width: 4px; border-radius: 9999px; background: var(--orange-400); }
-.shower-other { height: 10px; width: 10px; border-radius: 2px; background: var(--orange-400); transform: rotate(45deg); }
+  box-shadow: 0 0 0 1px rgb(17 22 22 / 0.06), 0 3px 6px rgb(17 22 22 / 0.12); }
+.shower-drizzle { height: 18px; width: 4px; border-radius: 9999px; background: var(--caramel-500); }
+.shower-other { height: 10px; width: 10px; border-radius: 2px; background: var(--caramel-500); transform: rotate(45deg); }
 /* Added add-ons pop onto the photo; removed ones shrink away a little faster. */
 .addon-badge { transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms var(--ease-out);
   @starting-style { transform: scale(0.4); opacity: 0; } }
@@ -285,10 +290,10 @@ body {
 .map-in { animation: fade 400ms var(--ease-out) both; }
 .map-pin { cursor: grab; }
 .map-pin-cafe { display: flex; height: 34px; width: 34px; align-items: center; justify-content: center; border-radius: 9999px;
-  background: var(--black); color: var(--white); font-weight: 700; box-shadow: 0 0 0 3px var(--white), 0 6px 14px rgb(0 0 0 / 0.25); }
+  background: var(--charcoal-900); color: var(--white); font-weight: 700; box-shadow: 0 0 0 3px var(--white), 0 6px 14px rgb(0 0 0 / 0.25); }
 /* The customer's pin drops in from above and lands with a small settle. */
 .map-pin-drop { position: relative; display: block; height: 30px; width: 30px; border-radius: 9999px 9999px 9999px 0; transform: rotate(-45deg);
-  background: var(--green-600); box-shadow: 0 0 0 3px var(--white), 0 6px 14px rgb(0 0 0 / 0.25);
+  background: var(--jade-700); box-shadow: 0 0 0 3px var(--white), 0 6px 14px rgb(0 0 0 / 0.25);
   animation: pin-drop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .map-pin-drop > span { position: absolute; inset: 9px; border-radius: 9999px; background: var(--white); }
 @keyframes pin-drop { from { opacity: 0; transform: translateY(-18px) rotate(-45deg); } }
@@ -307,8 +312,8 @@ body {
 .fold[data-leaving] { grid-template-rows: 0fr; opacity: 0; transform: scale(0.97); pointer-events: none; }
 /* A new order that arrives live gets one soft green ring, so the barista sees what is new. */
 .arrive { animation: arrive 1600ms var(--ease-out) 1 both; }
-@keyframes arrive { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--green-600) 55%, transparent); }
-  to { box-shadow: 0 0 0 16px color-mix(in srgb, var(--green-600) 0%, transparent); } }
+@keyframes arrive { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--jade-700) 55%, transparent); }
+  to { box-shadow: 0 0 0 16px color-mix(in srgb, var(--jade-700) 0%, transparent); } }
 /* Stock and report bars grow from the left once, when the page opens. */
 .bar-fill { transform-origin: left; animation: bar 700ms var(--ease-out) var(--d, 0ms) both; }
 @keyframes bar { from { transform: scaleX(0); } }
