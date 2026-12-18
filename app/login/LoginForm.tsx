@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { EmailCode } from "@/app/signup/EmailCode";
+import { PasswordInput } from "@/components/PasswordInput";
 import { ResendEmail } from "@/app/signup/ResendEmail";
 import { signIn, type LoginState } from "./actions";
 
@@ -15,7 +16,7 @@ export function LoginForm({ notice, next }: { notice?: string; next: string }) {
       {notice && <p className="rounded-2xl bg-peach p-3 text-sm text-ink">{notice}</p>}
       <input name="identifier" aria-label="Email or username" placeholder="Email or username" autoComplete="username"
         autoCapitalize="none" spellCheck={false} className="field" required />
-      <input name="secret" type="password" aria-label="Password" placeholder="Password" autoComplete="current-password"
+      <PasswordInput name="secret" aria-label="Password" placeholder="Password" autoComplete="current-password"
         className="field" required />
       {state.error && <p role="alert" className="text-sm font-medium text-alert">{state.error}</p>}
       <button className="btn-primary" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</button>
