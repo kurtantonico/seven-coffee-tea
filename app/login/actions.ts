@@ -54,7 +54,7 @@ export async function signUp(_prev: LoginState, form: FormData): Promise<LoginSt
   redirect("/account?welcome=1");
 }
 
-const confirmUrl = async () => `${await site()}/auth/callback?type=signup&next=/account`;
+const confirmUrl = async () => `${await site()}/auth/confirm?next=/account`;
 
 /** "Resend email" on the sign-up and sign-in screens. */
 export async function resendConfirmation(_prev: LoginState, form: FormData): Promise<LoginState> {

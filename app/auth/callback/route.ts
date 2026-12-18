@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { roleHome, safeNext } from "@/lib/staff";
+import { finishSignIn } from "@/lib/after-sign-in";
+import { safeNext } from "@/lib/staff";
 import { createServerSupabase } from "@/lib/supabase/server";
-import type { Role } from "@/lib/types";
 
 /**
  * Return point for Google / Facebook / Apple sign-in and for email confirmation links.
@@ -22,16 +22,5 @@ export async function GET(request: Request) {
   // here, but Supabase has already confirmed the email: say so and let them sign in.
   if (error || !data.user) return to(signup ? "/login?confirmed=1" : "/login?error=provider");
 
-  const { data: staff } = await supabase.from("staff_profiles").select("role, active").eq("id", data.user.id).maybeSingle();
-  if (staff) return to(staff.active ? roleHome(staff.role as Role) : "/login?error=inactive");
-
-  const { data: profile } = await supabase.from("customer_profiles").select("phone, address").eq("id", data.user.id).maybeSingle();
-  if (!profile) {
-    const meta = data.user.user_metadata ?? {};
-    const name = String(meta.full_name || meta.name || data.user.email?.split("@")[0] || "Customer");
-    await supabase.rpc("save_my_profile", { p_name: name, p_phone: "", p_address: "" });
-  }
-  // First time, or nothing saved yet: ask for mobile + address once.
-  if (!profile?.phone || !profile?.address) return to(`/account?welcome=1&next=${encodeURIComponent(next)}`);
-  return to(next);
+  return to(await finishSignIn(supabase, data.user, next));
 }
