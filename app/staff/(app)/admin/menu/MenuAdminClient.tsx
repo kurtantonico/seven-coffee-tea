@@ -12,7 +12,7 @@ import { tileFor } from "@/lib/tiles";
 import { saveAddon, saveProduct, type ProductInput } from "./actions";
 
 export type AdminProduct = {
-  id: string; categoryId: string; name: string; description: string; active: boolean; imageUrl: string | null;
+  id: string; categoryId: string; name: string; description: string; active: boolean; imageUrl: string | null; addonIds: string[];
   sizes: { id: string; name: string; price: number; isDefault: boolean }[];
 };
 type Addon = { id: string; name: string; price: number; active: boolean };
@@ -25,7 +25,7 @@ export function MenuAdminClient({ categories, products, addons }: { categories: 
   return (
     <div className="section-in">
       <PageTitle title="Menu" sub="Price changes show on the customer menu right away and are kept in the audit log.">
-        <button className="btn-accent min-h-11" onClick={() => setEdit("new")}><PlusIcon className="mr-1 h-4 w-4" />New drink</button>
+        <button className="btn-accent min-h-11" onClick={() => setEdit("new")}><PlusIcon className="mr-1 h-4 w-4" />Add a drink</button>
       </PageTitle>
       {categories.map((c) => {
         const list = products.filter((p) => p.categoryId === c.id);
@@ -68,7 +68,7 @@ export function MenuAdminClient({ categories, products, addons }: { categories: 
         </ul>
       </section>
 
-      {edit && <ProductSheet p={edit === "new" ? null : edit} categories={categories} onClose={() => setEdit(null)} />}
+      {edit && <ProductSheet p={edit === "new" ? null : edit} categories={categories} addons={addons} onClose={() => setEdit(null)} />}
       {addon && <AddonSheet a={addon === "new" ? null : addon} onClose={() => setAddon(null)} />}
     </div>
   );
@@ -76,7 +76,8 @@ export function MenuAdminClient({ categories, products, addons }: { categories: 
 
 type SizeDraft = { id?: string; name: string; price: string; isDefault: boolean; key: string };
 
-function ProductSheet({ p, categories, onClose }: { p: AdminProduct | null; categories: { id: string; name: string }[]; onClose: () => void }) {
+function ProductSheet({ p, categories, addons, onClose }: { p: AdminProduct | null; categories: { id: string; name: string }[]; addons: Addon[]; onClose: () => void }) {
+  const [addonIds, setAddonIds] = useState<string[]>(p?.addonIds ?? []);
   const [name, setName] = useState(p?.name ?? "");
   const [description, setDescription] = useState(p?.description ?? "");
   const [categoryId, setCategoryId] = useState(p?.categoryId ?? categories[0]?.id ?? "");
@@ -98,7 +99,9 @@ function ProductSheet({ p, categories, onClose }: { p: AdminProduct | null; cate
     try { parsed = sizes.map((s) => ({ id: s.id, name: s.name.trim(), price: pesosToCentavos(s.price), is_default: s.isDefault })); }
     catch { setError("Enter every price, like 120 or 49.50."); return; }
     const form = new FormData();
-    form.set("product", JSON.stringify({ id: p?.id, category_id: categoryId, name, description, active, sizes: parsed }));
+    if (!name.trim()) { setError("Write the drink name."); return; }
+    if (!categoryId) { setError("Choose a category."); return; }
+    form.set("product", JSON.stringify({ id: p?.id, category_id: categoryId, name, description, active, sizes: parsed, addon_ids: addonIds }));
     if (photo) form.set("photo", photo);
     const err = await saveProduct(form);
     if (err) { setError(err); return; }
@@ -106,7 +109,7 @@ function ProductSheet({ p, categories, onClose }: { p: AdminProduct | null; cate
   });
 
   return (
-    <BottomSheet title={p ? `Edit ${p.name}` : "New drink"} onClose={onClose}
+    <BottomSheet title={p ? `Edit ${p.name}` : "Add a drink"} onClose={onClose}
       footer={(close) => <button className="btn-primary w-full" disabled={pending} onClick={() => submit(close)}>{pending ? "Saving…" : "Save drink"}</button>}>
       <div className="flex flex-col gap-4 px-5 pb-4">
         <label className="press flex cursor-pointer items-center gap-4 rounded-2xl bg-card p-3">
@@ -116,8 +119,8 @@ function ProductSheet({ p, categories, onClose }: { p: AdminProduct | null; cate
           <span className="text-sm"><b>{preview ? "Change photo" : "Add photo"}</b><span className="block text-muted">A cut-out PNG or WEBP looks best.</span></span>
           <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
         </label>
-        <label><span className="label">Name</span><input value={name} onChange={(e) => setName(e.target.value)} className="field" /></label>
-        <label><span className="label">Description</span><textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="field py-3" /></label>
+        <label><span className="label">Drink name</span><input value={name} onChange={(e) => setName(e.target.value)} className="field" placeholder="Spanish Latte" /></label>
+        <label><span className="label">Description</span><textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="field py-3" placeholder="Espresso, milk and sweet condensed cream" /></label>
         <div>
           <span className="label">Category</span>
           <div className="flex flex-wrap gap-2">
@@ -128,7 +131,7 @@ function ProductSheet({ p, categories, onClose }: { p: AdminProduct | null; cate
           </div>
         </div>
         <div>
-          <span className="label">Sizes and prices · tap the dot for the default</span>
+          <span className="label">{sizes.length === 1 ? "Price" : "Sizes and prices · tap the dot for the default"}</span>
           <ul className="flex flex-col gap-2">
             {sizes.map((s) => (
               <li key={s.key} className="line-in flex items-center gap-2">
@@ -145,6 +148,22 @@ function ProductSheet({ p, categories, onClose }: { p: AdminProduct | null; cate
             ))}
           </ul>
           <button type="button" className="mt-2 text-sm font-semibold" onClick={() => setSizes((l) => [...l, { name: "", price: "", isDefault: false, key: `new-${Date.now()}` }])}>+ Add a size</button>
+        </div>
+        <div>
+          <span className="label">Add-ons customers can choose</span>
+          {addons.length === 0 ? <p className="text-sm text-muted">No add-ons yet. Create them under Add-ons.</p> : (
+            <div className="flex flex-wrap gap-2">
+              {addons.map((a) => {
+                const on = addonIds.includes(a.id);
+                return (
+                  <button key={a.id} type="button" aria-pressed={on} onClick={() => setAddonIds((l) => (on ? l.filter((x) => x !== a.id) : [...l, a.id]))}
+                    className={`chip press rounded-full px-3.5 py-2 text-sm font-semibold ${on ? "bg-ink text-mist" : "bg-card"} ${a.active ? "" : "opacity-50"}`}>
+                    {on ? "✓ " : "+ "}{a.name} · {formatPeso(a.price)}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
         <Toggle on={active} set={setActive} label="On the menu" />
         {error && <p role="alert" className="text-sm font-medium text-alert">{error}</p>}

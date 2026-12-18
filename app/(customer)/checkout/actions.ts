@@ -5,7 +5,7 @@ import { getCustomer } from "@/lib/customer";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { submitProof } from "@/lib/proof-server";
-import { cupCount, isBulk, validateCups, validatePickupTime } from "@/lib/rules";
+import { cupCount, isBulk, validateCups, validateDelivery, validatePickupTime } from "@/lib/rules";
 import { manilaInstant } from "@/lib/slots";
 
 export type CheckoutResult = { error?: string; trackingToken?: string; redirectUrl?: string; code?: string };
@@ -51,6 +51,10 @@ export async function placeOnlineOrder(_prev: CheckoutResult, form: FormData): P
   const cupError = validateCups(cups);
   if (cupError) return { error: cupError };
   if (p.fulfilment === "delivery" && !p.address) return { error: "Enter a delivery address." };
+  if (p.fulfilment === "delivery") {
+    const deliveryError = validateDelivery(p.when, isBulk(cups));
+    if (deliveryError) return { error: deliveryError };
+  }
   let pickupAt: Date | null = null;
   if (p.when === "later") {
     if (!p.day || !p.time) return { error: "Choose a day and time." };

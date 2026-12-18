@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { admin, cleanupTestOrders, closeDb, db, nextOpenSlot, signInAs, TEST_DRINK, showTestDrink, hideTestDrink } from "./helpers";
+import { isWithinShopHours } from "@/lib/rules";
 
 let svc: SupabaseClient;
 let cashier: SupabaseClient;
@@ -71,8 +72,13 @@ describe("place_online_order", () => {
   it("adds the delivery fee and requires an address for delivery", async () => {
     await expect(place(onlineOrder([{ size_id: americanoReg, qty: 1 }], { fulfilment: "delivery" })))
       .rejects.toThrow("Enter a delivery address.");
-    const o = await place(onlineOrder([{ size_id: americanoReg, qty: 1 }], { fulfilment: "delivery", address: "TEST 1 Street" }));
-    expect(o.total).toBe(12000 + 5000);
+    // Delivery is as soon as possible only, so this depends on the shop being open right now.
+    const asap = onlineOrder([{ size_id: americanoReg, qty: 1 }], { fulfilment: "delivery", address: "TEST 1 Street", pickup_at: "" });
+    if (isWithinShopHours(new Date())) {
+      expect((await place(asap)).total).toBe(12000 + 5000);
+    } else {
+      await expect(place(asap)).rejects.toThrow("We're closed right now");
+    }
   });
 });
 

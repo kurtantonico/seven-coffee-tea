@@ -31,8 +31,10 @@ function shift(day: string, by: number) {
 }
 
 /** Daily summary for a Manila day: sales by method, expenses, net and the GCash check. */
-export function ReportsClient({ day, today, summary, expenses, recon }: {
-  day: string; today: string; summary: Summary; expenses: { id: string; purpose: string; amount: number }[]; recon: Recon;
+export type EtaSummary = { trainedOn: number; prepSamples: number; prep2: number; handoff: number; travel: number; travelSpread: number } | null;
+
+export function ReportsClient({ day, today, summary, expenses, recon, eta }: {
+  day: string; today: string; summary: Summary; expenses: { id: string; purpose: string; amount: number }[]; recon: Recon; eta: EtaSummary;
 }) {
   const router = useRouter();
   const go = (d: string) => router.push(`/staff/admin/reports${d === today ? "" : `?day=${d}`}`);
@@ -74,6 +76,21 @@ export function ReportsClient({ day, today, summary, expenses, recon }: {
         </section>
         <Reconcile day={day} recorded={summary.by_method.gcash_shop} recon={recon} />
         <Expenses day={day} expenses={expenses} />
+        {eta && (
+          <section className="tile-in rounded-[28px] bg-lavender p-5 lg:col-span-2" style={{ "--d": "360ms" } as React.CSSProperties}>
+            <h2 className="text-xl">Delivery arrival estimates</h2>
+            <p className="mt-1 text-sm text-ink/70">
+              Customers see an arrival range for delivery orders. It adds up preparation, hand-off to the rider and the ride,
+              each learned from this shop&apos;s finished orders ({eta.prepSamples} for preparation, {eta.trainedOn} deliveries).
+              {eta.trainedOn < 10 && " With fewer than 10 deliveries it leans on starting guesses."}
+            </p>
+            <div className="mt-4 grid grid-cols-3 gap-3">
+              <Stat label="Make 2 cups" value={`${eta.prep2} min`} tone="bg-mist" />
+              <Stat label="Hand-off" value={`${eta.handoff} min`} tone="bg-mist" delay={50} />
+              <Stat label="Ride" value={`${eta.travel} min`} sub={`± ${eta.travelSpread} min`} tone="bg-mist" delay={100} />
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

@@ -17,11 +17,12 @@ export function ProductSheet({ product, addons, tile = "bg-brand", category, onA
   product: MenuProduct; addons: MenuAddon[]; tile?: string; category?: string;
   onAdd: (item: CartItem) => void; onClose: () => void;
 }) {
+  const offered = addons.filter((a) => product.addonIds.includes(a.id));
   const [sizeId, setSizeId] = useState((product.sizes.find((s) => s.isDefault) ?? product.sizes[0]).id);
   const [addonIds, setAddonIds] = useState<string[]>([]);
   const [qty, setQty] = useState(1);
   const size = product.sizes.find((s) => s.id === sizeId)!;
-  const chosen = addons.filter((a) => addonIds.includes(a.id));
+  const chosen = offered.filter((a) => addonIds.includes(a.id));
   const unitPrice = size.price + chosen.reduce((s, a) => s + a.price, 0);
 
   return (
@@ -73,9 +74,9 @@ export function ProductSheet({ product, addons, tile = "bg-brand", category, onA
             </Section>
           )}
 
-          {addons.length > 0 && (
+          {offered.length > 0 && (
             <Section title="Add-ons" hint="Optional">
-              {addons.map((a) => {
+              {offered.map((a) => {
                 const on = addonIds.includes(a.id);
                 return (
                   <OptionRow key={a.id} type="checkbox" checked={on} label={a.name} price={<>+<Peso value={a.price} /></>}

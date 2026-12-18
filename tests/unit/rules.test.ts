@@ -60,3 +60,15 @@ describe("validatePickupTime", () => {
       .toBe("Pickup time is in the past.");
   });
 });
+
+describe("validateDelivery (delivery is as soon as possible only)", () => {
+  it("refuses a scheduled delivery", async () => {
+    const { validateDelivery } = await import("@/lib/rules");
+    expect(validateDelivery("later", false)).toBe("Delivery goes out as soon as your order is ready. Scheduling is for pickup.");
+  });
+  it("refuses bulk delivery and allows a normal ASAP delivery", async () => {
+    const { validateDelivery } = await import("@/lib/rules");
+    expect(validateDelivery("asap", true)).toBe("Bulk orders are pickup only, scheduled at least 2 hours ahead.");
+    expect(validateDelivery("asap", false)).toBeNull();
+  });
+});

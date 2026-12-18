@@ -6,7 +6,7 @@ import { uploadMenuImage } from "@/lib/menu-image-server";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 export type ProductInput = {
-  id?: string; category_id: string; name: string; description: string; active: boolean;
+  id?: string; category_id: string; name: string; description: string; active: boolean; addon_ids: string[];
   sizes: { id?: string; name: string; price: number; is_default: boolean }[];
 };
 

@@ -40,6 +40,11 @@ export function TrackClient({ token, initial, uploadFailed }: { token: string; i
         </div>
       </div>
 
+      {order.eta && <ArrivalCard eta={order.eta} status={order.status} />}
+      {order.fulfilment === "delivery" && ["awaiting_payment", "awaiting_verification"].includes(order.status) && (
+        <p className="card text-sm text-muted">Your arrival time shows here once the payment is confirmed.</p>
+      )}
+
       {order.status === "awaiting_verification" && (
         <p className="card text-sm">We got your GCash screenshot. The cashier is checking it — this page updates by itself.</p>
       )}
@@ -86,6 +91,29 @@ export function TrackClient({ token, initial, uploadFailed }: { token: string; i
       </div>
       <p className="text-center text-xs text-muted">Keep this page open or bookmark it to follow your order.</p>
     </div>
+  );
+}
+
+const CLOCK = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit" });
+const STAGE: Partial<Record<OrderStatus, string>> = {
+  received: "Your order is in the queue", preparing: "Your drinks are being made",
+  ready: "Waiting for the rider", out_for_delivery: "On the way to you",
+};
+
+/** Estimated arrival for a delivery order, as a range (it narrows as the order moves along). */
+function ArrivalCard({ eta, status }: { eta: NonNullable<View["eta"]>; status: OrderStatus }) {
+  const range = `${CLOCK.format(new Date(eta.earliest))} – ${CLOCK.format(new Date(eta.latest))}`;
+  return (
+    <section className="card bg-mint" aria-live="polite">
+      <p className="text-sm font-semibold text-ink/70">Estimated arrival</p>
+      <p key={range} className="swap-in mt-1 text-3xl font-bold tabular-nums">{range}</p>
+      <p className="mt-1 text-sm text-ink/70">
+        {STAGE[status]} · about {eta.minutes} min
+      </p>
+      <p className="mt-2 text-xs text-ink/55">
+        {eta.trainedOn >= 10 ? `Based on ${eta.trainedOn} recent deliveries from this shop.` : "An early estimate. It gets sharper as the shop completes more deliveries."}
+      </p>
+    </section>
   );
 }
 

@@ -56,3 +56,10 @@ export function validatePickupTime(pickup: Date, now: Date, bulk: boolean, leadH
   if (!isWithinShopHours(pickup)) return "Please choose a time within shop hours (Tue–Sat, 6:30 AM–7:00 PM).";
   return null;
 }
+
+/** Delivery leaves as soon as the order is ready: no scheduled deliveries, and bulk orders are pickup only. */
+export function validateDelivery(when: "asap" | "later", bulk: boolean, leadHours = 2): string | null {
+  if (when === "later") return "Delivery goes out as soon as your order is ready. Scheduling is for pickup.";
+  if (bulk) return `Bulk orders are pickup only, scheduled at least ${leadHours} hours ahead.`;
+  return null;
+}

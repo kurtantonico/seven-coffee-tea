@@ -16,6 +16,7 @@ import { rememberOrder } from "@/lib/order-history";
 import type { Menu } from "@/lib/menu-types";
 import { validateProofFile } from "@/lib/proof";
 import { repriceCart } from "@/lib/reprice";
+import { previewArrival, type EtaModel } from "@/lib/eta";
 import { isBulk, minDownPayment } from "@/lib/rules";
 import { placeOnlineOrder, type CheckoutResult } from "./actions";
 
@@ -25,6 +26,7 @@ type Opt = { value: string; label: string };
 export const PRIVACY_TEXT =
   "We use your name, mobile number and address only to prepare and deliver this order, in line with the Data Privacy Act of 2012.";
 
+const CLOCK = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit" });
 const manilaNow = () => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Manila", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
 
 /**
@@ -32,8 +34,9 @@ const manilaNow = () => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Manil
  * rows (where, when, who, what, how to pay) that open bottom sheets only when there is a
  * choice to make, and a sticky "Place order" bar with the total.
  */
-export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled, profile }: {
+export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled, profile, etaModel, queueCups }: {
   menu: Menu; settings: Settings; open: boolean; days: Opt[]; times: Opt[]; gatewayEnabled: boolean;
+  etaModel: EtaModel | null; queueCups: number;
   profile: { name: string; phone: string; address: string } | null;
 }) {
   const router = useRouter();
@@ -41,7 +44,11 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
   const { lines, dropped } = useMemo(() => repriceCart(cart.lines, menu), [cart.lines, menu]);
   const { cups, subtotal } = cartTotals(lines);
   const bulk = isBulk(cups);
-  const [fulfilment, setFulfilment] = useState<"pickup" | "delivery">("pickup");
+  const [picked, setFulfilment] = useState<"pickup" | "delivery">("pickup");
+  // Delivery leaves as soon as the order is ready: only while the shop is open, and never for bulk orders.
+  const deliveryOff = !open ? "Delivery is available during shop hours (Tue–Sat, 6:30 AM–7:00 PM)."
+    : bulk ? `Bulk orders are pickup only, scheduled at least ${settings.bulkLeadHours} hours ahead.` : null;
+  const fulfilment = deliveryOff ? "pickup" : picked;
   const [when, setWhen] = useState<"asap" | "later">(open && !bulk ? "asap" : "later");
   const [day, setDay] = useState(days[0]?.value ?? "");
   const [time, setTime] = useState("10:00");
@@ -60,7 +67,11 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
   const down = minDownPayment(total, settings.minDownPercent);
   const due = payAmount === "min" ? down : total;
   const asapAllowed = open && !bulk;
-  const effectiveWhen = asapAllowed ? when : "later";
+  const effectiveWhen = fulfilment === "delivery" ? "asap" : asapAllowed ? when : "later";
+  const [nowMs] = useState(() => Date.now());
+  const eta = fulfilment === "delivery" && etaModel
+    ? previewArrival({ cups, lines: lines.length, addons: lines.reduce((s, l) => s + l.addonIds.length * l.qty, 0), queueCups }, etaModel, new Date(nowMs))
+    : null;
   const dayLabel = days.find((d) => d.value === day)?.label ?? "";
   const isToday = dayLabel.startsWith("Today");
   const now = manilaNow();
@@ -123,11 +134,14 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
         <span aria-hidden className="seg-thumb absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-ink" data-right={fulfilment === "delivery" || undefined} />
         {(["pickup", "delivery"] as const).map((f) => (
           <button key={f} type="button" role="radio" aria-checked={fulfilment === f} onClick={() => setFulfilment(f)}
-            className={`relative z-10 h-11 rounded-full text-sm font-semibold transition-colors duration-200 ${fulfilment === f ? "text-mist" : "text-ink"}`}>
+            disabled={f === "delivery" && !!deliveryOff}
+            className={`relative z-10 h-11 rounded-full text-sm font-semibold transition-colors duration-200 disabled:opacity-40 ${fulfilment === f ? "text-mist" : "text-ink"}`}>
             {f === "pickup" ? "Pickup" : "Delivery"}
           </button>
         ))}
       </div>
+
+      {deliveryOff && <p className="swap-in -mt-1 px-2 text-xs text-muted">{deliveryOff}</p>}
 
       {dropped.length > 0 && (
         <p role="alert" className="rounded-2xl bg-alert/10 p-3 text-sm text-alert">Removed (no longer on the menu): {dropped.join(", ")}.</p>
@@ -148,8 +162,17 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
             </div>
           </div>
         )}
-        <Row icon={<ClockIcon />} title={whenText} sub={!open ? "We're closed now — pick a time for our next opening" : bulk ? `Bulk order: at least ${settings.bulkLeadHours} hours ahead` : "Tap to schedule for later"}
-          onClick={() => setSheet("time")} />
+        {fulfilment === "delivery" ? (
+          <div key="eta" className="swap-in">
+            <Row icon={<ClockIcon />} title={eta ? <>Arrives around {CLOCK.format(eta.earliest)} – {CLOCK.format(eta.latest)}</> : "As soon as possible"}
+              sub={eta ? `About ${eta.minutes} min after payment · estimated from the queue and this shop's past deliveries` : "Delivery leaves as soon as your order is ready"} />
+          </div>
+        ) : (
+          <div key="when" className="swap-in">
+            <Row icon={<ClockIcon />} title={whenText} sub={!open ? "We're closed now — pick a time for our next opening" : bulk ? `Bulk order: at least ${settings.bulkLeadHours} hours ahead` : "Tap to schedule for later"}
+              onClick={() => setSheet("time")} />
+          </div>
+        )}
       </section>
 
       {/* Contact */}
@@ -245,7 +268,7 @@ export function CheckoutForm({ menu, settings, open, days, times, gatewayEnabled
         </div>
       </div>
 
-      {sheet === "time" && (
+      {sheet === "time" && fulfilment === "pickup" && (
         <BottomSheet title="When do you want it?" onClose={() => setSheet(null)}
           footer={(close) => <button type="button" className="btn-primary w-full" onClick={close}>Done</button>}>
           <div className="flex flex-col gap-4 px-5 pb-2">
