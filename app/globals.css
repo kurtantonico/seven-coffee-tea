@@ -214,3 +214,37 @@ body {
   .btn:active:not(:disabled), .press:active { transform: none; }
 }
 @keyframes fade { from { opacity: 0; } }
+
+/* ---------- Staff screens ---------- */
+/* A card that leaves (order started, payment checked) folds away: it fades and shrinks a
+   touch while the list closes the gap, so the next card slides up instead of jumping. */
+.fold { display: grid; grid-template-rows: 1fr; opacity: 1; transform: none;
+  transition: grid-template-rows 320ms var(--ease-in-out), opacity 200ms var(--ease-out), transform 260ms var(--ease-out); }
+.fold > * { min-height: 0; overflow: hidden; }
+.fold[data-leaving] { grid-template-rows: 0fr; opacity: 0; transform: scale(0.97); pointer-events: none; }
+/* A new order that arrives live gets one soft green ring, so the barista sees what is new. */
+.arrive { animation: arrive 1600ms var(--ease-out) 1 both; }
+@keyframes arrive { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--green-600) 55%, transparent); }
+  to { box-shadow: 0 0 0 16px color-mix(in srgb, var(--green-600) 0%, transparent); } }
+/* Stock and report bars grow from the left once, when the page opens. */
+.bar-fill { transform-origin: left; animation: bar 700ms var(--ease-out) var(--d, 0ms) both; }
+@keyframes bar { from { transform: scaleX(0); } }
+/* Counter ticket lines slide in from the right as drinks are tapped. */
+.line-in { animation: line-in 260ms var(--ease-out) both; }
+@keyframes line-in { from { opacity: 0; transform: translateX(12px); } }
+/* Collapsible group (Scheduled later): rows open with the same grid trick. */
+.open-rows { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 320ms var(--ease-in-out); }
+.open-rows > * { min-height: 0; overflow: hidden; }
+.open-rows[data-open] { grid-template-rows: 1fr; }
+.chev { transition: transform 260ms var(--ease-out); }
+[data-open] > .chev, .chev[data-open] { transform: rotate(90deg); }
+@media print { header, nav, .no-print { display: none !important; } main { padding: 0 !important; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fold, .fold[data-leaving] { transform: none; transition: opacity 200ms ease; }
+  .arrive { animation: none; }
+  .bar-fill { animation-name: fade; }
+  .line-in { animation-name: fade; }
+  .open-rows, .chev { transition: none; }
+}
+

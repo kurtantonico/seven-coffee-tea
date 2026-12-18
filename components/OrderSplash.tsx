@@ -9,8 +9,8 @@ import { haptic } from "@/lib/haptics";
  * bursts out and the order code rises in. ~2 s, then `onDone`. Tap to skip.
  * Reduced motion: a plain fade and a pre-drawn check.
  */
-export function OrderSplash({ code, origin, message, onDone }: {
-  code?: string; origin: { x: number; y: number } | null; message: string; onDone: () => void;
+export function OrderSplash({ code, origin, message, onDone, title = "Order placed!" }: {
+  code?: string; title?: string; origin: { x: number; y: number } | null; message: string; onDone: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const done = useRef(false);
@@ -49,7 +49,7 @@ export function OrderSplash({ code, origin, message, onDone }: {
           </svg>
         </span>
       </div>
-      <p className="splash-text mt-8 text-3xl font-bold">Order placed!</p>
+      <p className="splash-text mt-8 text-3xl font-bold">{title}</p>
       {code && <p className="splash-text mt-2 rounded-full bg-mist/20 px-4 py-1.5 text-lg font-semibold tracking-wide" style={{ animationDelay: "820ms" }}>{code}</p>}
       <p className="splash-text mt-4 text-sm text-mist/85" style={{ animationDelay: "900ms" }}>{message}</p>
     </div>
