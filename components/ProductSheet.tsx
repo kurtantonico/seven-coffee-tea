@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CartItem } from "@/lib/cart";
 import type { MenuAddon, MenuProduct } from "@/lib/menu-types";
 import { BottomSheet } from "./BottomSheet";
-import { sizeScale } from "@/lib/drink-stage";
+import { addonKind, showerParticles, sizeScale } from "@/lib/drink-stage";
 import { haptic } from "@/lib/haptics";
-import { DrinkStage, FlyingAddon, squash, type Flight, type StackItem } from "./DrinkStage";
+import { DrinkStage, squash, type ShowerRun, type StackItem } from "./DrinkStage";
 import { CheckIcon, CloseIcon, MinusIcon, PlusIcon } from "./icons";
 import { Peso } from "./Peso";
 
@@ -14,8 +14,8 @@ import { Peso } from "./Peso";
  * Drink options as a bottom sheet, food-delivery style: photo, name with the price on the
  * same line, a short description, then "Size · Pick 1" radio rows and "Add-ons · Optional"
  * checkbox rows, with a sticky quantity + "Add to basket" bar. Default size is preselected.
- * The cup reacts: it springs to the picked size, and a ticked add-on flies from its row into
- * the cup, which bounces as it lands, then stays in a small stack on the photo.
+ * The cup reacts: it springs to the picked size, and a ticked add-on showers into the cup,
+ * which bounces as it fills, then the add-on's icon stays in a small stack on the photo.
  */
 export function ProductSheet({ product, addons, tile = "bg-brand", category, onAdd, onClose }: {
   product: MenuProduct; addons: MenuAddon[]; tile?: string; category?: string;
@@ -32,7 +32,9 @@ export function ProductSheet({ product, addons, tile = "bg-brand", category, onA
   const cupRef = useRef<HTMLDivElement>(null);
   const squashRef = useRef<HTMLDivElement>(null);
   const [stack, setStack] = useState<StackItem[]>([]);
-  const [flights, setFlights] = useState<Flight[]>([]);
+  const [showers, setShowers] = useState<ShowerRun[]>([]);
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>[]>());
+  useEffect(() => { const t = timers.current; return () => t.forEach((ts) => ts.forEach(clearTimeout)); }, []);
   const nextKey = useRef(0);
   const sizeIndex = product.sizes.findIndex((s) => s.id === sizeId);
 
@@ -42,37 +44,34 @@ export function ProductSheet({ product, addons, tile = "bg-brand", category, onA
     squash(squashRef.current, "soft");
   };
 
-  // Flights live in a ref too, so landing reads them without side effects inside a state update.
-  const flightsRef = useRef<Flight[]>([]);
-  const setFlightList = (f: Flight[]) => { flightsRef.current = f; setFlights(f); };
-  const landed = useCallback((key: number) => {
-    const fl = flightsRef.current.find((x) => x.key === key);
-    flightsRef.current = flightsRef.current.filter((x) => x.key !== key);
-    setFlights(flightsRef.current);
-    if (!fl) return;
-    setStack((st) => (st.some((x) => x.addon.id === fl.addon.id && !x.leaving) ? st
-      : [...st.filter((x) => x.addon.id !== fl.addon.id), { addon: fl.addon }]));
-    squash(squashRef.current, "land");
-    haptic("tick");
-  }, []);
+  const stopShower = (id: string) => {
+    timers.current.get(id)?.forEach(clearTimeout);
+    timers.current.delete(id);
+    setShowers((sh) => sh.filter((x) => x.addon.id !== id));
+  };
 
-  const toggleAddon = (a: MenuAddon, from: Element | null) => {
+  /** Tick: the add-on showers into the cup, the cup bounces as it fills, then its icon joins the stack. */
+  const toggleAddon = (a: MenuAddon) => {
     const on = addonIds.includes(a.id);
+    stopShower(a.id);
     if (on) {
       setAddonIds(addonIds.filter((x) => x !== a.id));
-      setFlightList(flightsRef.current.filter((x) => x.addon.id !== a.id));
       setStack((st) => st.map((x) => (x.addon.id === a.id ? { ...x, leaving: true } : x)));
       setTimeout(() => setStack((st) => st.filter((x) => !(x.addon.id === a.id && x.leaving))), 170);
       squash(squashRef.current, "soft");
       return;
     }
     setAddonIds([...addonIds, a.id]);
-    const r = from?.getBoundingClientRect();
-    if (!r || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setStack((st) => [...st.filter((x) => x.addon.id !== a.id), { addon: a }]);
-      return;
-    }
-    setFlightList([...flightsRef.current, { key: nextKey.current++, addon: a, x: r.left + r.width / 2, y: r.top + r.height / 2 }]);
+    const addToStack = () => setStack((st) => [...st.filter((x) => x.addon.id !== a.id), { addon: a }]);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { addToStack(); return; }
+    const particles = showerParticles(Math.random, 16);
+    const end = Math.max(...particles.map((p) => p.delay + p.duration));
+    setShowers((sh) => [...sh, { key: nextKey.current++, addon: a, kind: addonKind(a.name), particles }]);
+    haptic("tick");
+    timers.current.set(a.id, [
+      setTimeout(() => squash(squashRef.current, "land"), Math.round(end * 0.6)),
+      setTimeout(() => { addToStack(); setShowers((sh) => sh.filter((x) => x.addon.id !== a.id)); timers.current.delete(a.id); }, end),
+    ]);
   };
 
   return (
@@ -100,13 +99,12 @@ export function ProductSheet({ product, addons, tile = "bg-brand", category, onA
       {(close) => (
         <>
           <DrinkStage src={product.imageUrl} name={product.name} category={category} tile={tile}
-            scale={sizeScale(Math.max(0, sizeIndex), product.sizes.length)} stack={stack} cupRef={cupRef} squashRef={squashRef}>
+            scale={sizeScale(Math.max(0, sizeIndex), product.sizes.length)} stack={stack} showers={showers} cupRef={cupRef} squashRef={squashRef}>
             <button type="button" onClick={close} aria-label="Close"
               className="press absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-mist/90 text-ink">
               <CloseIcon />
             </button>
           </DrinkStage>
-          {flights.map((f) => <FlyingAddon key={f.key} flight={f} cupRef={cupRef} onLand={landed} />)}
 
           <div className="px-5 pb-2 pt-4">
             <div className="flex items-baseline justify-between gap-3">
@@ -131,7 +129,7 @@ export function ProductSheet({ product, addons, tile = "bg-brand", category, onA
                 const on = addonIds.includes(a.id);
                 return (
                   <OptionRow key={a.id} type="checkbox" checked={on} label={a.name} price={<>+<Peso value={a.price} /></>}
-                    onSelect={(row) => toggleAddon(a, row.querySelector(".option-mark"))} />
+                    onSelect={() => toggleAddon(a)} />
                 );
               })}
             </Section>

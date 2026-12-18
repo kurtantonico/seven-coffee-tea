@@ -18,6 +18,7 @@
   --butter-200: #fcecb0;
   --mint-200: #d4f3dc;
   --green-600: #1f9d55;
+  --coffee-600: #6f4a2f;  /* espresso drops in the add-on shower */
   --red-500: #e5484d;
 
 /* Motion tokens (Emil Kowalski's curves). */
@@ -226,6 +227,17 @@ body {
 .drink-cup { transform: scale(var(--cup, 1)); transform-origin: 50% 100%;
   transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 .drink-squash { transform-origin: 50% 100%; }
+/* Add-on shower: pieces start above the photo and fall into the cup (WAAPI moves them). */
+.shower-piece { position: absolute; top: -6%; display: block; opacity: 0; will-change: transform, opacity; }
+.shower-pearls { height: 12px; width: 12px; border-radius: 9999px; background: var(--black);
+  box-shadow: inset -2px -2px 0 rgb(255 255 255 / 0.12), inset 2px 2px 0 rgb(255 255 255 / 0.28); }
+.shower-shot { height: 12px; width: 9px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: var(--coffee-600); }
+.shower-milk { height: 12px; width: 9px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: var(--white);
+  box-shadow: 0 0 0 1px rgb(18 18 18 / 0.08), 0 2px 4px rgb(18 18 18 / 0.12); }
+.shower-cream { height: 16px; width: 18px; border-radius: 9999px 9999px 7px 7px; background: var(--white);
+  box-shadow: 0 0 0 1px rgb(18 18 18 / 0.06), 0 3px 6px rgb(18 18 18 / 0.12); }
+.shower-drizzle { height: 18px; width: 4px; border-radius: 9999px; background: var(--orange-400); }
+.shower-other { height: 10px; width: 10px; border-radius: 2px; background: var(--orange-400); transform: rotate(45deg); }
 /* Added add-ons pop onto the photo; removed ones shrink away a little faster. */
 .addon-badge { transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms var(--ease-out);
   @starting-style { transform: scale(0.4); opacity: 0; } }
@@ -234,6 +246,7 @@ body {
   .drink-cup { transition: none; }
   .addon-badge { transition: opacity 200ms ease; @starting-style { transform: none; opacity: 0; } }
   .addon-badge[data-leaving] { transform: none; }
+  .shower-piece { display: none; }
 }
 
 /* ---------- Maps ---------- */

@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { addonKind } from "@/lib/drink-stage";
+import { addonKind, type AddonKind, type Particle } from "@/lib/drink-stage";
 import type { MenuAddon } from "@/lib/menu-types";
 import { AddonIcon } from "./AddonIcon";
 import { DrinkImage } from "./DrinkImage";
-import { Portal } from "./Portal";
 
 export type StackItem = { addon: MenuAddon; leaving?: boolean };
-export type Flight = { key: number; addon: MenuAddon; x: number; y: number };
+export type ShowerRun = { key: number; addon: MenuAddon; kind: AddonKind; particles: Particle[] };
 
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -30,10 +29,10 @@ export function squash(el: HTMLElement | null, strength: "soft" | "land") {
 
 /**
  * The drink photo in the options sheet. The cup springs to the picked size, and add-ons that
- * landed sit in a little stack on the photo.
+ * were added shower into the cup, then sit in a little stack on the photo.
  */
-export function DrinkStage({ src, name, category, tile, scale, stack, cupRef, squashRef, children }: {
-  src: string | null; name: string; category?: string; tile: string; scale: number; stack: StackItem[];
+export function DrinkStage({ src, name, category, tile, scale, stack, showers, cupRef, squashRef, children }: {
+  src: string | null; name: string; category?: string; tile: string; scale: number; stack: StackItem[]; showers: ShowerRun[];
   cupRef: React.RefObject<HTMLDivElement | null>; squashRef: React.RefObject<HTMLDivElement | null>;
   children?: React.ReactNode;
 }) {
@@ -45,6 +44,7 @@ export function DrinkStage({ src, name, category, tile, scale, stack, cupRef, sq
           <DrinkImage src={src} name={name} category={category} className="h-44 w-auto" />
         </div>
       </div>
+      {showers.map((sh) => <Shower key={sh.key} shower={sh} />)}
       <ul aria-hidden className="absolute left-3 top-3 flex flex-col gap-1.5">
         {stack.map((s) => (
           <li key={s.addon.id} data-leaving={s.leaving || undefined}
@@ -59,37 +59,30 @@ export function DrinkStage({ src, name, category, tile, scale, stack, cupRef, sq
   );
 }
 
-/** An add-on's icon flying in an arc from its checkbox into the cup. */
-export function FlyingAddon({ flight, cupRef, onLand }: {
-  flight: Flight; cupRef: React.RefObject<HTMLDivElement | null>; onLand: (key: number) => void;
-}) {
-  const el = useRef<HTMLDivElement>(null);
-  const land = useRef(onLand);
-  useEffect(() => { land.current = onLand; }, [onLand]);
+/** A burst of add-on pieces raining into the cup (pearls, cream puffs, coffee drops…). */
+export function Shower({ shower }: { shower: ShowerRun }) {
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const node = el.current, cup = cupRef.current;
-    if (!node || !cup) { land.current(flight.key); return; }
-    const r = cup.getBoundingClientRect();
-    const dx = r.left + r.width / 2 - flight.x, dy = r.top + r.height * 0.42 - flight.y;
-    const lift = Math.min(110, Math.abs(dy) * 0.35 + 40);
-    const at = (t: number, s: number) =>
-      `translate(-50%, -50%) translate(${dx * t}px, ${dy * t - lift * 4 * t * (1 - t)}px) scale(${s})`;
-    const a = node.animate([
-      { transform: at(0, 0.7), opacity: 0 },
-      { transform: at(0.12, 1.08), opacity: 1, offset: 0.12 },
-      { transform: at(0.5, 1), offset: 0.5 },
-      { transform: at(0.85, 0.7), opacity: 1, offset: 0.85 },
-      { transform: at(1, 0.35), opacity: 0 },
-    ], { duration: 620, easing: "cubic-bezier(0.45, 0.05, 0.55, 0.95)", fill: "forwards" });
-    a.onfinish = () => land.current(flight.key);
-    return () => a.cancel();
-  }, [flight, cupRef]);
+    const el = box.current;
+    if (!el) return;
+    const { width: w, height: h } = el.getBoundingClientRect();
+    const anims = Array.from(el.children).map((node, i) => {
+      const p = shower.particles[i];
+      const dx = ((p.endX - p.x) / 100) * w, dy = h * 0.5;
+      return (node as HTMLElement).animate([
+        { transform: `translate(0, 0) scale(0.6) rotate(0deg)`, opacity: 0 },
+        { transform: `translate(${dx * 0.1}px, ${dy * 0.08}px) scale(${p.size}) rotate(${p.spin * 0.1}deg)`, opacity: 1, offset: 0.12 },
+        { transform: `translate(${dx * 0.85}px, ${dy * 0.82}px) scale(${p.size}) rotate(${p.spin * 0.8}deg)`, opacity: 1, offset: 0.82 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${p.size * 0.6}) rotate(${p.spin}deg)`, opacity: 0 },
+      ], { duration: p.duration, delay: p.delay, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)", fill: "both" }); // falls faster as it drops
+    });
+    return () => anims.forEach((a) => a.cancel());
+  }, [shower]);
   return (
-    <Portal>
-      <div ref={el} aria-hidden style={{ left: flight.x, top: flight.y }}
-        className="pointer-events-none fixed z-[70] flex h-10 w-10 items-center justify-center rounded-full bg-mist text-ink opacity-0 shadow-lg shadow-ink/20 ring-1 ring-ink/5">
-        <AddonIcon kind={addonKind(flight.addon.name)} />
-      </div>
-    </Portal>
+    <div ref={box} aria-hidden className="pointer-events-none absolute inset-0">
+      {shower.particles.map((p, i) => (
+        <span key={i} className={`shower-piece shower-${shower.kind}`} style={{ left: `${p.x}%` }} />
+      ))}
+    </div>
   );
 }
