@@ -47,7 +47,7 @@ Before calling a change done: `npx tsc --noEmit`, `npm run lint`, `npm test`, an
   - `lib/supabase/server.ts` → logged-in staff (cookie session). Staff RPCs use this so `require_role` sees them.
   - `lib/supabase/admin.ts` → service role, **server only**: customer orders, proof uploads, tracking, webhooks, staff accounts.
   - `lib/supabase/browser.ts` → browser (Realtime, idle logout).
-- **New SQL** goes in a new numbered migration (next free: `0006_…`; `0005_customers.sql` took the slot the plan gave Task 11, so admin is `0006` and reports `0007`). Grant execute explicitly (revoke from public, anon, authenticated first). Use `extensions.gen_random_bytes`, not bare `gen_random_bytes`.
+- **New SQL** goes in a new numbered migration (next free: `0008_…`; `0005_customers.sql` took the slot the plan gave Task 11, so admin is `0006_admin.sql` and reports `0007_reports.sql`). Grant execute explicitly (revoke from public, anon, authenticated first). Use `extensions.gen_random_bytes`, not bare `gen_random_bytes`.
 - **Money** is integer centavos everywhere (`lib/money.ts`: `formatPeso`, `pesosToCentavos`). No floats.
 - **Time** is `Asia/Manila`. Shop hours: Tue–Sat 06:30–19:00. Helpers in `lib/rules.ts` and `lib/slots.ts`.
 - **Bulk orders:** 10–30 cups, at least 2 h ahead, at least 50% down (settings `bulk_lead_hours`, `min_down_percent`). Over 30 cups is refused.
@@ -75,13 +75,18 @@ Before calling a change done: `npx tsc --noEmit`, `npm run lint`, `npm test`, an
 - Phone-first, big tap targets (`min-h-12`), counter ordering in 3 taps.
 - The nav's curved notch is a fixed 120px SVG piece between two stretchy halves (`BottomNav.tsx`), so it never distorts; the orange button's centre sits 4px below the bar top inside an r=37 cradle.
 - After a successful order, `OrderSplash` plays (orange wash from the Place order button, check draw, dot burst, order code), then goes to tracking or GCash.
-- The look follows the user's latest reference (light coffee-app mockup): **white screens**, a black floating nav with a curved notch and a raised **orange** basket button (`components/BottomNav.tsx`), black selected pills, pastel drink tiles (peach, pink, sky, lavender, butter, mint — `lib/tiles.ts`), and a black cart sheet with swipe-to-checkout (`app/(customer)/cart`, `components/SwipeToConfirm.tsx`).
+- The look follows the user's latest reference (light coffee-app mockup): **white screens**, a black floating nav with a curved notch and a raised **green** basket button (`components/BottomNav.tsx`), black selected pills, pastel drink tiles (peach, pink, sky, lavender, butter, mint — `lib/tiles.ts`), and a black cart sheet with swipe-to-checkout (`app/(customer)/cart`, `components/SwipeToConfirm.tsx`).
 - Screens: **Home** `/` (greeting, search, cover-flow `HeroCarousel`, small `AdStrip` promos, then the full menu by category under **sticky scroll-spy chips**), **Explore** `/explore` (staggered two-column grid, item count + filter sheet), **Favorites** `/favorites` (hearts saved on the phone, `lib/favorites.ts`), **Cart** `/cart` → **Checkout** `/checkout` (details + payment in bottom sheets, sticky Place order), **Orders** `/orders`, **Profile** `/account`. No star ratings: the shop has no real reviews.
 - Three-layer tokens in `app/globals.css`: **primitives** (white, grays, black, orange, pastels) → **semantic** Tailwind colours → **component** utilities (`btn`, `btn-primary`, `btn-accent`, `btn-ghost`, `btn-danger`, `card`, `field`, `label`, `press`). Use the semantic names in components; no raw hex.
   - `mist` white page / white text on black · `card` light gray panels · `surface` inputs · `ink` black text and black pills/buttons · `muted` gray text · `brand` selection (black) · `lime` orange accent · `peach`, `blush`, `sky`, `lavender`, `olive` (butter), `mint` tiles · `gold` deep orange · `leaf` success · `alert` errors.
 - Font: Plus Jakarta Sans for everything (headings 700, tight tracking).
 - Motion uses `--ease-out`, `--ease-in-out`, `--ease-drawer`; every animation has a `prefers-reduced-motion` fallback in `globals.css`.
 - Tailwind 4: custom classes that `@apply` each other must be declared with `@utility`, not plain classes; global element styles live in `@layer base` so utilities can override them.
+
+## Staff screens
+
+- Shared pieces in `components/staff/`: `Toast` (provider in the staff layout, `useToast()`), `ConfirmButton` (confirm sheet, optional reason), `Fold` (card folds away), `LiveRefresh` (Realtime on `orders`/`supplies` → `router.refresh()`, plus a 30 s fallback), `PageTitle`/`Empty`, `Stat`, `OrderItems`. Order loading for staff lists: `lib/staff-orders.ts`. Image uploads to `menu-images`: `lib/menu-image-server.ts`.
+- Motion for staff lists lives in `globals.css` under "Staff screens" (`.fold`, `.arrive`, `.bar-fill`, `.line-in`, `.open-rows`), each with a reduced-motion fallback.
 
 ## Working conventions
 
