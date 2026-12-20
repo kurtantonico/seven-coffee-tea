@@ -8,8 +8,8 @@ The database of the Seven Coffee & Tea ordering system. GitHub draws this diagra
 
 ```mermaid
 erDiagram
-    auth_users |o--o| staff_profiles : "is a staff member"
-    auth_users |o--o| customer_profiles : "is a customer"
+    auth_users ||--o| staff_profiles : "is a staff member"
+    auth_users ||--o| customer_profiles : "is a customer"
     auth_users |o--o{ orders : "places or records"
     auth_users |o--o{ payments : "verifies"
     auth_users |o--o{ stock_movements : "makes"
