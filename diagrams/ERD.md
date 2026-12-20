@@ -7,6 +7,28 @@ The database of the Seven Coffee & Tea ordering system. GitHub draws this diagra
 - `auth_users` is Supabase's own sign-in table (`auth.users`). Only its key is shown.
 
 ```mermaid
+---
+title: 4.7 Entity Relationship Diagram
+config:
+  theme: base
+  look: classic
+  fontFamily: Helvetica
+  themeVariables:
+    fontFamily: Helvetica
+    fontSize: 15px
+    primaryColor: "#ECECFF"
+    mainBkg: "#ECECFF"
+    primaryTextColor: "#333333"
+    primaryBorderColor: "#333333"
+    nodeBorder: "#333333"
+    lineColor: "#333333"
+    textColor: "#333333"
+    titleColor: "#000000"
+    tertiaryColor: "#E8E8E8"
+    edgeLabelBackground: "#E8E8E8"
+    rowOdd: "#FFFFFF"
+    rowEven: "#FFFFFF"
+---
 erDiagram
     auth_users ||--o| staff_profiles : "is a staff member"
     auth_users ||--o| customer_profiles : "is a customer"
@@ -205,6 +227,28 @@ erDiagram
 These are real tables with no foreign keys, so they are drawn separately.
 
 ```mermaid
+---
+title: 4.7 Entity Relationship Diagram (Tables with No Relationships)
+config:
+  theme: base
+  look: classic
+  fontFamily: Helvetica
+  themeVariables:
+    fontFamily: Helvetica
+    fontSize: 15px
+    primaryColor: "#ECECFF"
+    mainBkg: "#ECECFF"
+    primaryTextColor: "#333333"
+    primaryBorderColor: "#333333"
+    nodeBorder: "#333333"
+    lineColor: "#333333"
+    textColor: "#333333"
+    titleColor: "#000000"
+    tertiaryColor: "#E8E8E8"
+    edgeLabelBackground: "#E8E8E8"
+    rowOdd: "#FFFFFF"
+    rowEven: "#FFFFFF"
+---
 erDiagram
     audit_log {
         uuid id PK
